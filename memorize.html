@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Needs Memorization — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+<style>
+.simple{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:8px;padding:8px 12px;margin:6px 0 10px}
+.simple b:first-child{color:var(--ok)}
+.dg-b{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.dg-b.hl{fill:var(--ok-soft);stroke:var(--ok)}
+.dg-b.ac{fill:var(--accent-soft);stroke:var(--accent)}
+.dg-b.mu{fill:var(--code)}
+.dg-b.dash{stroke-dasharray:5 4}
+.dg-b.none{fill:none}
+.dg-t{fill:var(--ink);font:600 13px system-ui,sans-serif}
+.dg-s{fill:var(--ink);font:12px system-ui,sans-serif}
+.dg-m{fill:var(--muted);font:italic 12px system-ui,sans-serif}
+.dg-a{fill:var(--accent);font:700 13px system-ui,sans-serif}
+.dg-g{fill:var(--ok);font:700 13px system-ui,sans-serif}
+.dg-l{stroke:var(--ink);stroke-width:1.3;fill:none}
+.dg-l.dash{stroke-dasharray:5 4}
+.dg-x{stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+.dg-f{fill:var(--ok-soft);stroke:none}
+.cap{font-size:13.5px;color:var(--muted);margin:4px 2px 0}
+.erd{margin:8px 0}
+@media (max-width:640px){.erd svg{max-width:none!important;margin:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+</defs></svg>
+<main>
+<h1>Needs memorization</h1>
+<p class="lead">Every definition, list and comparison that has to be recited as it is: no calculation, no design. Each topic gives the idea in simple words, the exact facts, a diagram (recreated from the handouts and the book), and a one-line Memorize box.</p>
+<div class="note"><b>How to drill:</b> on a phone, swipe sideways inside a diagram to see all of it.  press <b>Hide all (quiz)</b> at the top. Read each title, say the answer out loud (or sketch the diagram), then open <b>The facts</b> to check. Green boxes are the plain-English idea; pink boxes are what to write on the exam. On a phone, swipe sideways inside a diagram to see all of it.</div>
+
+<div class="toc"><b>Topics</b><ol>
+<li><a href="#dadba">DA vs DBA</a></li>
+<li><a href="#denorm">Denormalization (Steps 7.1–7.7)</a></li>
+<li><a href="#method">Methodology: lifecycle, fact-finding, design phases, Steps 1–8, Step 2.1, integrity constraints</a></li>
+<li><a href="#web">Web &amp; DBMS: client-server, tiers, standards, ODBC, OLE DB, HTTP, CGI, JDBC/EJB, Oracle</a></li>
+<li><a href="#oo">OODBMS &amp; UML</a></li>
+<li><a href="#nf">Normalization definitions, Armstrong's axioms, minimal cover</a></li>
+<li><a href="#er">ER notation and Ch 12 definitions</a></li>
+<li><a href="#eer">EER definitions and constraints</a></li>
+<li><a href="#ra">Relational algebra: Table 5.1 and facts</a></li>
+<li><a href="#sqlfam">SQL families, QBE, embedded SQL</a></li>
+<li><a href="#pls">PL/SQL basics (Ch 8)</a></li>
+<li><a href="#bg">Background: DB/DBMS, DBMS structure, ANSI/SPARC</a></li>
+</ol></div>
+
+<!-- =============================== 1 DA vs DBA =============================== -->
+<h2 id="dadba">1. DA vs DBA</h2>
+
+<article class="ex" id="m-dadba">
+<header><h3>DA vs DBA: comparison (Table 20.5)</h3><span class="tag hi">Handout — very likely</span><span class="src">Handout 008 p.5; Ch 20 US p.587–589 / PDF p.635–637</span></header>
+<div class="simple"><b>In simple words:</b> the <b>DA is the planner</b> (business side): decides what data the company needs and sets the rules, works early on paper, doesn't care which DBMS is used. The <b>DBA is the builder</b> (technical side): picks the DBMS, builds the physical database, keeps it running. Both enforce standards and both touch logical design.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-dadba"></div>
+<div class="scroll"><table>
+<tr><th>Data administration (DA)</th><th>Database administration (DBA)</th></tr>
+<tr><td>Involved in strategic IS planning</td><td>Evaluates new DBMSs</td></tr>
+<tr><td>Determines long-term goals</td><td>Executes plans to achieve goals</td></tr>
+<tr><td>Enforces standards, policies, and procedures</td><td>Enforces standards, policies, and procedures</td></tr>
+<tr><td>Determines data requirements</td><td>Implements data requirements</td></tr>
+<tr class="hl"><td>✓ Develops <b>conceptual and logical</b> database design</td><td>✓ Develops <b>logical and physical</b> database design</td></tr>
+<tr><td>Develops and maintains corporate data model</td><td>Implements physical database design</td></tr>
+<tr><td>Coordinates system development</td><td>Monitors and controls database</td></tr>
+<tr><td><b>Managerial</b> orientation</td><td><b>Technical</b> orientation</td></tr>
+<tr><td><b>DBMS independent</b></td><td><b>DBMS dependent</b></td></tr>
+</table></div>
+<p><b>Definitions (word for word):</b></p>
+<ul>
+<li><b>Data administration:</b> the management of the data resource, which includes database planning, development, and maintenance of standards, policies and procedures, and conceptual and logical database design.</li>
+<li><b>Database administration:</b> the management of the physical realization of a database system, which includes physical database design and implementation, setting security and integrity controls, monitoring system performance, and reorganizing the database, as necessary.</li>
+</ul>
+<p><b>Tasks only one side does:</b> DA manages the <b>data dictionary</b> and develops the <b>security policy</b>; DBA <b>defines security and integrity constraints</b>, performs <b>backups</b>, ensures <b>recovery</b>, and <b>monitors and tunes</b> performance.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> DA = strategic, long-term goals, determines data requirements, conceptual + logical, corporate data model, managerial, DBMS-independent. DBA = evaluates DBMSs, executes, implements, logical + physical, monitors, technical, DBMS-dependent.</div>
+</article>
+
+<!-- =============================== 2 Denormalization =============================== -->
+<h2 id="denorm">2. Denormalization (Step 7)</h2>
+
+<article class="ex" id="m-denorm-what">
+<header><h3>What denormalization is, and when to use it</h3><span class="src">§19.1 — US p.537–539 / PDF p.585–587</span></header>
+<div class="simple"><b>In simple words:</b> normalizing splits data into many tables, which is clean but needs many joins (slow). Denormalizing <b>puts some repetition back on purpose to make reading faster</b>. The price: updates get slower and harder, because copies must stay in sync.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<p><b>Definition:</b> a refinement to the relational schema such that the degree of normalization for a modified relation is less than the degree of at least one of the original relations. Also called <b>usage refinement</b>.</p>
+<p><b>Step 7 objective:</b> determine whether introducing redundancy in a controlled manner by relaxing the normalization rules will improve the performance of the system.</p>
+<p><b>Factors against it:</b> (1) makes implementation more complex; (2) often sacrifices flexibility; (3) may speed up retrievals but <b>slows down updates</b>.</p>
+<p><b>Rule of thumb:</b> if performance is unsatisfactory and a relation has a <b>low update rate</b> and a <b>very high query rate</b>, denormalization may be viable.</p>
+<p><b>Example:</b> Branch(branchNo, street, city, postcode, mgrStaffNo) has postcode → city, so it's only 2NF. It is <b>left in 2NF</b> because we almost never want an address without its city, and splitting would force a join every time.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Denormalize only for performance: faster reads, slower updates. Use when update rate is low and query rate is high.</div>
+</article>
+
+<article class="ex" id="m-denorm-steps">
+<header><h3>The 7 denormalization steps (7.1–7.7)</h3><span class="tag hi">Likely list question</span><span class="src">US p.539–547 / PDF p.587–595, Figs 19.2–19.9</span></header>
+<div class="simple"><b>In simple words:</b> every step trades <b>extra storage and update work</b> for <b>fewer joins</b> on frequent queries. Steps 7.1–7.4 copy or merge columns; 7.5 puts a short list back as columns; 7.6 builds a ready-made report table; 7.7 cuts a huge table into pieces.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="scroll"><table>
+<tr><th>Step</th><th>Name</th><th>What it means</th><th>DreamHome example</th></tr>
+<tr><td>7.1</td><td>Combining one-to-one (1:1) relationships</td><td>Two tables almost always read together → merge them</td><td>Client + Interview → ClientInterview (cost: many nulls)</td></tr>
+<tr><td>7.2</td><td>Duplicating <b>non-key</b> attributes in 1:* relationships to reduce joins</td><td>Copy a parent column into the child</td><td>Owner's lName copied into PropertyForRent. Special case: <b>lookup tables</b> (PropertyType codes)</td></tr>
+<tr><td>7.3</td><td>Duplicating <b>foreign key</b> attributes in 1:* relationships to reduce joins</td><td>Copy an FK further along so a middle table can be skipped</td><td>branchNo copied into PrivateOwner (list owners at a branch without going through PropertyForRent)</td></tr>
+<tr><td>7.4</td><td>Duplicating attributes in <b>*:*</b> relationships to reduce joins</td><td>Copy columns into the linking table</td><td>Property street copied into Viewing (3-table join → 2-table join)</td></tr>
+<tr><td>7.5</td><td>Introducing <b>repeating groups</b></td><td>A short, fixed list becomes columns</td><td>Branch gets telNo1, telNo2, telNo3. Only if the number is known, static, and small (≤ ~10)</td></tr>
+<tr><td>7.6</td><td>Creating <b>extract tables</b></td><td>A highly denormalized report table, refreshed in an overnight batch</td><td>Peak-time reports read the extract table instead of the base tables</td></tr>
+<tr><td>7.7</td><td><b>Partitioning</b> relations</td><td>Split a very large table into smaller pieces</td><td><b>Horizontal</b> = rows; <b>vertical</b> = columns (PK copied into each part)</td></tr>
+</table></div>
+<div class="erd" id="d-part"></div>
+<p class="cap">Step 7.7: horizontal partitioning splits the rows; vertical partitioning splits the columns and copies the primary key into each part so the table can be rebuilt.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 7.1 combine 1:1 · 7.2 duplicate non-key attributes in 1:* · 7.3 duplicate FKs in 1:* · 7.4 duplicate attributes in *:* · 7.5 repeating groups · 7.6 extract tables · 7.7 partitioning (horizontal = rows, vertical = columns).</div>
+</article>
+
+<!-- =============================== 3 Methodology =============================== -->
+<h2 id="method">3. Methodology (Ch 10, 11, 16, 17)</h2>
+
+<article class="ex" id="m-life">
+<header><h3>Database system development lifecycle (Fig 10.1)</h3><span class="tag hi">Handout</span><span class="src">Handout 04A p.10 (Connolly Fig 10.1)</span></header>
+<div class="simple"><b>In simple words:</b> the whole life of a database, from deciding to build it to keeping it running. Design sits in the middle and has three levels (conceptual → logical → physical).</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-life"></div>
+<p class="cap">Stages are not strictly one-way: there are feedback loops back to earlier stages. DBMS selection and prototyping are optional.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Planning → System definition → Requirements → Design (conceptual, logical, physical) [+ DBMS selection, Application design] → Prototyping → Implementation → Data conversion &amp; loading → Testing → Operational maintenance.</div>
+</article>
+
+<article class="ex" id="m-fact">
+<header><h3>The 5 fact-finding techniques</h3><span class="src">§11.1–11.3 — US p.328–333 / PDF p.376–381</span></header>
+<div class="simple"><b>In simple words:</b> ways to find out what users need. Used all through the lifecycle, but <b>most in the early stages</b> (planning, system definition, requirements).</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="scroll"><table>
+<tr><th>Technique</th><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>1. <b>Examining documentation</b></td><td>Quick insight into why the database is needed and how the current system works (forms, reports, memos, manuals)</td><td>—</td></tr>
+<tr><td>2. <b>Interviewing</b> (most used, most useful)</td><td>Answers freely; interviewee feels involved; can follow up, reword questions, see body language</td><td>Very time-consuming and costly; depends on the interviewer's skill</td></tr>
+<tr><td>3. <b>Observing</b> the enterprise</td><td>Facts can be checked; see exactly what is done; relatively inexpensive</td><td>People act differently when watched; may miss some tasks</td></tr>
+<tr><td>4. <b>Research</b> (journals, books, Internet)</td><td>Saves time if a solution exists; see how others solved it</td><td>Needs access to sources; may not help if the problem isn't documented</td></tr>
+<tr><td>5. <b>Questionnaires</b></td><td>Cheap for many people; answered at their convenience; more honest (confidential); quick to tabulate</td><td>Low response (5–10%); incomplete answers; can't reword or follow up</td></tr>
+</table></div>
+<p>Interviews: <b>unstructured</b> (general, few specific questions) vs <b>structured</b> (specific questions); questions are <b>open-ended</b> or <b>closed-ended</b> (yes/no). Questionnaires: <b>free-format</b> vs <b>fixed-format</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Examining documentation, Interviewing, Observation, Research, Questionnaires. Interviewing = most used; most fact-finding happens in the early stages.</div>
+</article>
+
+<article class="ex" id="m-phases">
+<header><h3>Conceptual vs logical vs physical design</h3><span class="src">§16.1 — US p.456–458 / PDF p.504–506</span></header>
+<div class="simple"><b>In simple words:</b> each level adds more technology. Conceptual = <b>what</b> data, no computer at all. Logical = <b>tables</b>, but no specific product. Physical = <b>a specific product</b> (Oracle) and how it is stored.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-phases"></div>
+<ul>
+<li><b>Conceptual database design:</b> the process of constructing a model of the data used in an enterprise, independent of <b>all</b> physical considerations.</li>
+<li><b>Logical database design:</b> constructing a model of the data based on a <b>specific data model</b> (e.g., relational), but independent of a particular DBMS and other physical considerations.</li>
+<li><b>Physical database design:</b> producing a description of the implementation of the database on secondary storage: base relations, file organizations, indexes, integrity constraints and security measures. Tailored to a <b>specific DBMS</b>.</li>
+<li><b>Design methodology:</b> a structured approach that uses procedures, techniques, tools, and documentation aids to support and facilitate the process of design.</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> Conceptual = no physical considerations. Logical = specific data model, no specific DBMS. Physical = specific DBMS, storage, indexes, security.</div>
+</article>
+
+<article class="ex" id="m-steps">
+<header><h3>Methodology Steps 1–8</h3><span class="tag hi">Likely list question</span><span class="src">§16.2 — US p.458–460 / PDF p.506–508</span></header>
+<div class="simple"><b>In simple words:</b> the order of building a database. Step 1 draws the ER diagram, Step 2 turns it into normalized tables, Steps 3–8 make it real and fast on an actual DBMS.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-steps"></div>
+<details><summary>Sub-steps (if asked for detail)</summary><div class="body">
+<p><b>Step 1:</b> 1.1 entity types · 1.2 relationship types · 1.3 attributes · 1.4 attribute domains · 1.5 candidate, primary, alternate keys · 1.6 enhanced modeling (optional) · 1.7 check for redundancy · 1.8 validate against user transactions · 1.9 review with user.</p>
+<p><b>Step 2:</b> 2.1 derive relations · 2.2 validate using normalization · 2.3 validate against user transactions · 2.4 check integrity constraints · 2.5 review with user · 2.6 merge into global model (optional) · 2.7 check for future growth.</p>
+<p><b>Step 3:</b> 3.1 base relations, 3.2 derived data, 3.3 general constraints. <b>Step 4:</b> 4.1 analyze transactions, 4.2 file organizations, 4.3 indexes, 4.4 disk space.</p>
+</div></details>
+</div></details>
+<div class="memo"><b>Memorize:</b> 1 conceptual model · 2 logical model · 3 translate for target DBMS · 4 file organizations &amp; indexes · 5 user views · 6 security · 7 controlled redundancy (denormalization) · 8 monitor &amp; tune. Steps 3–8 = physical.</div>
+</article>
+
+<article class="ex" id="m-map">
+<header><h3>Step 2.1: mapping rules (ER → tables)</h3><span class="tag hi">Likely</span><span class="src">§17.1 — US p.480–485 / PDF p.528–533</span></header>
+<div class="simple"><b>In simple words:</b> the "one" side is the <b>parent</b>; its key is copied into the "many" side (the <b>child</b>) as a foreign key. Many-to-many always becomes a new table.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="scroll"><table>
+<tr><th>Structure</th><th>Rule</th></tr>
+<tr><td>Strong entity</td><td>A relation with all its simple attributes</td></tr>
+<tr><td>Weak entity</td><td>A relation; its PK is found only after the owner's PK is posted in</td></tr>
+<tr><td>1:* relationship</td><td>Post the parent ("one" side) PK into the child ("many" side) as an FK</td></tr>
+<tr><td>1:1, mandatory both sides</td><td><b>Merge</b> into one relation</td></tr>
+<tr><td>1:1, mandatory one side</td><td>The <b>optional</b> side is the parent; its PK goes into the mandatory side</td></tr>
+<tr><td>1:1, optional both sides</td><td>Arbitrary (the one "closer to mandatory" becomes the child)</td></tr>
+<tr><td>Superclass/subclass</td><td>Superclass = parent, subclass = child (options depend on the constraints)</td></tr>
+<tr><td>*:* relationship</td><td><b>New relation</b> with both PKs as FKs (together they form the PK)</td></tr>
+<tr><td>Complex (ternary…)</td><td>New relation with the PKs of all participants</td></tr>
+<tr><td>Multi-valued attribute</td><td>New relation with the attribute + the owner's PK</td></tr>
+</table></div>
+</div></details>
+<div class="memo"><b>Memorize:</b> 1:* → parent PK into child. 1:1 both mandatory → merge. 1:1 one mandatory → optional side is parent. 1:1 both optional → arbitrary. *:*, complex, multi-valued → new relation.</div>
+</article>
+
+<article class="ex" id="m-ic">
+<header><h3>The 6 integrity constraints (Step 2.4)</h3><span class="src">Step 2.4; listed in the Ch 17 summary — US p.506 / PDF p.554</span></header>
+<div class="simple"><b>In simple words:</b> rules that keep the data correct.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<table>
+<tr><th>Constraint</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>1. Required data</td><td>Some attributes can't be null</td><td>Every staff member must have a position</td></tr>
+<tr><td>2. Attribute domain</td><td>Allowed set of values</td><td>sex is M or F</td></tr>
+<tr><td>3. Multiplicity</td><td>Limits on relationships</td><td>A branch has at most one manager</td></tr>
+<tr><td>4. Entity integrity</td><td>The PK can't be null</td><td>Every row has a staffNo</td></tr>
+<tr><td>5. Referential integrity</td><td>An FK must match an existing PK (or be null)</td><td>staffNo in Client must exist in Staff</td></tr>
+<tr><td>6. General constraints</td><td>Business rules</td><td>A staff member manages at most 100 properties</td></tr>
+</table>
+</div></details>
+<div class="memo"><b>Memorize:</b> Required data, Domain, Multiplicity, Entity integrity, Referential integrity, General.</div>
+</article>
+
+<!-- =============================== 4 Web =============================== -->
+<h2 id="web">4. Web &amp; DBMS (Kroenke Ch 11 handout, Connolly Ch 29)</h2>
+
+<article class="ex" id="m-cs">
+<header><h3>Client-server architecture (Fig 11-1)</h3><span class="tag hi">Handout</span><span class="src">Handout 00301 p.1</span></header>
+<div class="simple"><b>In simple words:</b> your device runs a <b>client</b> app (browser), which talks over the <b>Internet</b> to a <b>server</b> that provides the service, which reads a <b>database</b>.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-cs"></div>
+<p>Routers handle the connections. The World Wide Web is not itself a network; it runs on the Internet.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Client (device + client app) ⇄ Internet (routers) ⇄ Server (service) ⇄ Database.</div>
+</article>
+
+<article class="ex" id="m-tier">
+<header><h3>Two-tier vs three-tier architecture (Fig 11-2)</h3><span class="tag hi">Handout — likely</span><span class="src">Handout 00301 p.2</span></header>
+<div class="simple"><b>In simple words:</b> the three parts are browser → web server → DBMS. <b>Two-tier</b>: the web server and the DBMS share <b>one</b> computer. <b>Three-tier</b>: they're on <b>separate</b> computers.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-tier"></div>
+<p>Languages per tier: browser = <b>JavaScript</b>; web server = <b>PHP</b>; DBMS = <b>SQL and SQL/PSM</b>. If several DBMS computers process the same database, it is a <b>distributed database</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Two-tier = web server + DBMS on one computer. Three-tier = on separate computers. Browser/JavaScript → Web server/PHP → DBMS/SQL &amp; SQL/PSM.</div>
+</article>
+
+<article class="ex" id="m-std">
+<header><h3>Database access standards: API, ODBC, OLE DB, ADO, ASP, JDBC, JSP, AMP</h3><span class="tag hi">Handout</span><span class="src">Handout 00301 pp.3–4</span></header>
+<div class="simple"><b>In simple words:</b> every DBMS has its own programming interface (API), so standards were made to let one program talk to many databases. Microsoft's line: ODBC → OLE DB → ADO → ADO.NET. Java's line: JDBC, JDO, JSP.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-std"></div>
+<div class="scroll"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>API</td><td>Application programming interface: objects, methods and properties for running DBMS functions from code</td></tr>
+<tr><td>ODBC</td><td>Open Database Connectivity, early 1990s: a DBMS-independent way to process <b>relational</b> data</td></tr>
+<tr><td>OLE DB</td><td>Microsoft, mid-1990s: object-oriented, COM interface for relational <b>and many other</b> kinds of data</td></tr>
+<tr><td>ADO</td><td>Active Data Objects: lets any language (incl. VB, VBScript, JScript) use OLE DB</td></tr>
+<tr><td>ADO.NET</td><td>Improved ADO, part of the .NET Framework</td></tr>
+<tr><td>ASP / ASP.NET</td><td>Active Server Pages: HTML + script that reads/writes data; runs on Microsoft's <b>IIS</b> web server</td></tr>
+<tr><td>JDBC, JDO, JSP</td><td>Java side: Java Database Connectivity, Java Data Objects, JavaServer Pages (HTML + Java, compiled into servlets; often on Apache Tomcat)</td></tr>
+<tr><td>AMP / LAMP / WAMP</td><td>Apache + MySQL + PHP (on Linux / on Windows)</td></tr>
+</table></div>
+</div></details>
+<div class="memo"><b>Memorize:</b> ODBC (early 90s, relational) → OLE DB (mid 90s, Microsoft, OO, COM, any data) → ADO → ADO.NET. ASP runs on IIS. Java: JDBC, JDO, JSP. AMP = Apache-MySQL-PHP.</div>
+</article>
+
+<article class="ex" id="m-odbc">
+<header><h3>ODBC architecture, driver types, conformance levels</h3><span class="tag hi">Handout — likely</span><span class="src">Handout 00301 pp.4–6 (Figs 11-4 to 11-7)</span></header>
+<div class="simple"><b>In simple words:</b> your program talks to the <b>driver manager</b>, which loads the right <b>driver</b> (a translator) for each database. A <b>single-tier</b> driver does the SQL work itself because the data is just files; a <b>multiple-tier</b> driver passes the SQL to a real DBMS.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-odbc"></div>
+<div class="scroll"><table>
+<tr><th>Component</th><th>Role</th></tr>
+<tr><td>Application</td><td>Issues requests: connect to a data source, send SQL, get results, handle errors, start/commit/roll back transactions</td></tr>
+<tr><td>Driver manager</td><td>Intermediary: finds the DBMS type for a data source and loads that driver; validates requests. On Windows, supplied by Microsoft</td></tr>
+<tr><td>Driver</td><td>Processes ODBC requests and submits SQL to one type of data source; converts errors to the ODBC standard. Supplied by DBMS vendors or independent companies</td></tr>
+<tr><td>Data source</td><td>The database + its DBMS + operating system + network platform</td></tr>
+</table></div>
+<div class="erd" id="d-drv"></div>
+<table>
+<tr><th>Single-tier driver</th><th>Multiple-tier driver</th></tr>
+<tr><td>Processes <b>both</b> the ODBC calls <b>and</b> the SQL</td><td>Processes the ODBC calls but <b>passes the SQL</b> to the database server</td></tr>
+<tr><td>Used when the data source can't process SQL, e.g. Xbase files (dBase, FoxPro): SQL is turned into file I/O commands</td><td>The DBMS processes the SQL (the driver may reformat it for the DBMS's dialect)</td></tr>
+</table>
+<p><b>Conformance levels (two kinds):</b></p>
+<ul>
+<li><b>ODBC conformance</b> = which API features a driver offers: <b>Core API</b>, <b>Level 1 API</b>, <b>Level 2 API</b>. Almost all drivers give at least Level 1; Level 2 must provide a <b>scrollable cursor</b>.</li>
+<li><b>SQL conformance</b> = which SQL statements and data types the driver supports.</li>
+</ul>
+<p>Goal of ODBC: one application can use databases of different DBMS products <b>without being changed or recompiled</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Application → Driver manager → Driver → Data source. Single-tier processes the SQL itself (files); multiple-tier passes SQL to the DBMS. Conformance = ODBC (Core / Level 1 / Level 2) + SQL.</div>
+</article>
+
+<article class="ex" id="m-oledb">
+<header><h3>OLE DB: advantage, recordset vs rowset (Fig 11-13)</h3><span class="tag hi">Handout</span><span class="src">Handout 00302 p.515</span></header>
+<div class="simple"><b>In simple words:</b> with ODBC a vendor had to support almost everything before joining; with OLE DB a vendor can <b>implement just part</b> of a product and add more later. A <b>rowset</b> is any row-like data; a <b>recordset</b> is the special case that looks like a table.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-rowset"></div>
+<ul>
+<li><b>Abstraction:</b> a generalization of something; you lose detail but can work with more types.</li>
+<li><b>Recordset:</b> an abstraction of a <b>relation</b>; its columns are called <b>Fields</b>.</li>
+<li><b>Rowset:</b> one level more general; for data that has rows but isn't a table (e.g., email). A <b>recordset is a subtype of a rowset</b>.</li>
+<li>OO concepts used by OLE DB: objects, abstractions, methods, properties, collections.</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> OLE DB lets vendors implement parts. Recordset = abstraction of a relation; rowset = more general; recordset is a subtype of rowset.</div>
+</article>
+
+<article class="ex" id="m-http">
+<header><h3>The Web and HTTP</h3><span class="src">§29.2 — US p.1004–1005 / PDF p.1052–1053</span></header>
+<div class="simple"><b>In simple words:</b> HTTP is <b>stateless</b>: every request stands alone and the server forgets you after answering.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-http"></div>
+<ul>
+<li><b>The Web:</b> a hypermedia-based system for browsing information on the Internet in a non-sequential way using hyperlinks. Pages are written in HTML and found by URLs.</li>
+<li><b>HTTP:</b> the protocol for transferring web pages: generic, object-oriented, <b>stateless</b>, request–response. Four stages: <b>Connection, Request, Response, Close</b>. HTTP/1.1 allows several transactions on one connection.</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> HTTP = stateless request–response protocol: Connection → Request → Response → Close.</div>
+</article>
+
+<article class="ex" id="m-cgi">
+<header><h3>CGI: definition and the 8 steps</h3><span class="src">§29.3.3–29.4.1 — US p.1019–1021 / PDF p.1067–1069</span></header>
+<div class="simple"><b>In simple words:</b> CGI is the rule for how a web server runs a program and sends that program's output back to the browser as if it were a normal page.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<p><b>CGI (Common Gateway Interface):</b> a specification for transferring information between a Web server and a CGI program.</p>
+<div class="erd" id="d-cgi"></div>
+<p><b>4 ways to pass information to a CGI script:</b> command-line parameters (ISINDEX tag); environment variables (e.g. <code>QUERY_STRING</code> from a GET form); standard input; extra path information.</p>
+<p><b>Perl</b> = interpreted language with strong text processing. <b>PHP</b> = open-source, HTML-embedded scripting language (often Apache + PHP + MySQL).</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> CGI = spec for passing info between a Web server and a program. Click → ask server → server checks → env vars + launch → script reads env/STDIN → MIME header + output to STDOUT → server sends &amp; closes → browser displays.</div>
+</article>
+
+<article class="ex" id="m-jdbc">
+<header><h3>JEE, EJB and JDBC</h3><span class="src">§29.7 — US p.1029–1032 / PDF p.1077–1080</span></header>
+<div class="simple"><b>In simple words:</b> <b>JDBC is ODBC for Java.</b> EJBs are server-side Java components; there are three kinds.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<ul>
+<li><b>JEE</b> splits applications into <b>components</b> (written by developers), <b>containers</b> (give services like transactions and pooling) and <b>connectors</b> (link to existing enterprise systems).</li>
+<li><b>EJB types:</b> <b>Session beans</b> (business logic, one client's session) · <b>Message-driven beans</b> (process JMS messages) · <b>Entity beans</b> (persistent shared data: BMP = bean-managed, CMP = container-managed).</li>
+<li><b>JDBC:</b> the main way to reach relational DBMSs from Java; <b>modeled after ODBC</b>. Higher-level options on top: SQLJ (embedded SQL for Java) and object-relational mapping (TopLink, Hibernate).</li>
+<li><b>Driver options:</b> <b>JDBC–ODBC bridge</b> (goes through ODBC drivers; ODBC code needed on every client; translation overhead) and <b>partial JDBC driver</b> (turns JDBC calls into the DBMS client API; faster than the bridge; good for intranets).</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> JDBC is modeled after ODBC. EJB = Session, Message-driven, Entity (BMP/CMP). JDBC–ODBC bridge vs partial JDBC driver.</div>
+</article>
+
+<article class="ex" id="m-oracle">
+<header><h3>Oracle Internet Platform</h3><span class="src">§29.9 — US p.1071–1073 / PDF p.1119–1121</span></header>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<ul>
+<li><b>Oracle Fusion Middleware:</b> an n-tier architecture built on standards: HTTP, HTML/XML, Java/JEE (EJB, JDBC, SQLJ, servlets, JSP), CORBA, IIOP (keeps state, unlike HTTP), Web services (SOAP, WSDL, UDDI, REST).</li>
+<li><b>Oracle WebLogic Server:</b> Java EE application server. Parts: Coherence (in-memory data), JRockit (JVM), Tuxedo connectivity, <b>TopLink</b> (maps Java objects to relational tables).</li>
+<li><b>Oracle Metadata Repository</b> and <b>Oracle Identity Management</b> (Internet Directory/LDAP, Identity Federation, <b>Single Sign-On</b> = log in once to use all related systems).</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> Fusion Middleware (n-tier, standards) · WebLogic Server (TopLink = object-relational mapping) · Identity Management (Single Sign-On).</div>
+</article>
+
+<!-- =============================== 5 OODBMS =============================== -->
+<h2 id="oo">5. OODBMS &amp; UML (Ch 27)</h2>
+
+<article class="ex" id="m-gen">
+<header><h3>Generations of DBMSs</h3><span class="src">§27.1 — US p.895–896 / PDF p.943–944</span></header>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-gen"></div>
+<p><b>1st-generation problems:</b> complex programs even for simple queries (navigational access); minimal data independence; no accepted theoretical foundation. <b>2nd-generation weakness:</b> limited modeling capabilities.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 1st = hierarchical + network · 2nd = relational · 3rd = object-oriented + object-relational.</div>
+</article>
+
+<article class="ex" id="m-oodef">
+<header><h3>OODM, OODB, OODBMS and the threshold model</h3><span class="src">§27.2 — US p.897–899 / PDF p.945–947</span></header>
+<div class="simple"><b>In simple words:</b> an OODBMS is a database that stores <b>objects</b> (data + behavior). To count as one it needs four things.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<ul>
+<li><b>OODM:</b> a (logical) data model that captures the semantics of objects supported in object-oriented programming.</li>
+<li><b>OODB:</b> a persistent and sharable collection of objects defined by an OODM.</li>
+<li><b>OODBMS:</b> the manager of an OODB.</li>
+<li><b>Threshold model (Zdonik &amp; Maier)</b>, the minimum an OODBMS must have: (1) <b>database functionality</b>; (2) <b>object identity</b> (a permanent OID); (3) <b>encapsulation</b> (data + methods bundled, hidden); (4) objects with <b>complex state</b> (objects inside objects). Inheritance is useful but not essential.</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> Threshold model = DB functionality + object identity + encapsulation + complex state.</div>
+</article>
+
+<article class="ex" id="m-oosrv">
+<header><h3>Client-server architectures for OODBMS (Fig 27.12)</h3><span class="src">§27.4.3–27.4.4 — US p.918–922 / PDF p.966–970</span></header>
+<div class="simple"><b>In simple words:</b> the question is <b>where the work happens</b>. Page server: the client does it. Database server: the server does it. Object server: shared.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-srv"></div>
+<p><b>Schema evolution:</b> changes to a class definition, to the inheritance hierarchy, or to the set of classes; they must keep the schema consistent (schema invariants and rules). <b>Versions:</b> working (private, can be deleted) vs released (public, can't be changed or deleted).</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Object server (shared) / page server (client does the work) / database server (server does the work; the RDBMS approach).</div>
+</article>
+
+<article class="ex" id="m-ood">
+<header><h3>OO database design: OODM vs CDM, relationships, methods</h3><span class="tag hi">Likely</span><span class="src">§27.7 — US p.931–936 / PDF p.979–984</span></header>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<table>
+<tr><th>OODM</th><th>CDM</th><th>Difference</th></tr>
+<tr><td>Object</td><td>Entity</td><td>Object includes behavior</td></tr>
+<tr><td>Attribute</td><td>Attribute</td><td>None</td></tr>
+<tr><td>Association</td><td>Relationship</td><td>Same, but OO inheritance includes state <b>and</b> behavior</td></tr>
+<tr><td>Message</td><td>—</td><td>No CDM equivalent</td></tr>
+<tr><td>Class</td><td>Entity type / supertype</td><td>None</td></tr>
+<tr><td>Instance</td><td>Entity</td><td>None</td></tr>
+<tr><td>Encapsulation</td><td>—</td><td>No CDM equivalent</td></tr>
+</table>
+<ul>
+<li><b>Relationships use OIDs</b> (reference attributes): 1:1 → a reference in each object; 1:* → a reference on the many side + a set of references on the one side; *:* → a set of references in each.</li>
+<li><b>Referential integrity:</b> (1) no explicit deletes, use <b>garbage collection</b> (GemStone); (2) allow deletes, then <b>set invalid references to null or refuse</b> (Versant); (3) <b>inverse attributes</b> maintained automatically (ODMG, ObjectStore).</li>
+<li><b>3 method types:</b> <b>constructors/destructors</b> (create/delete objects), <b>access</b> (read values, e.g. getSalary), <b>transform</b> (change state, e.g. incrementSalary).</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> Object = entity + behavior. Message and encapsulation have no CDM equivalent. RI: garbage collection / set null or refuse / inverse attributes. Methods: constructor/destructor, access, transform.</div>
+</article>
+
+<article class="ex" id="m-uml">
+<header><h3>UML diagram types</h3><span class="tag hi">Likely</span><span class="src">§27.8 — US p.936–943 / PDF p.984–991</span></header>
+<div class="simple"><b>In simple words:</b> <b>structural</b> diagrams show what exists (static); <b>behavioral</b> diagrams show what happens (dynamic).</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-uml"></div>
+<div class="scroll"><table>
+<tr><th>Diagram</th><th>Shows</th></tr>
+<tr><td>Class</td><td>Classes and relationships (used for ER modeling)</td></tr>
+<tr><td>Object</td><td>Instances at one point in time; validates the class diagram</td></tr>
+<tr><td>Component</td><td>Physical software components and their dependencies</td></tr>
+<tr><td>Deployment</td><td>Hardware nodes (3-D cubes) and the components on them</td></tr>
+<tr><td>Use case</td><td>Functions (ellipses) and actors (stick figures); used at requirements</td></tr>
+<tr><td>Sequence</td><td>Object interactions over time for one use case (lifelines)</td></tr>
+<tr><td>Collaboration</td><td>The same interactions as numbered messages, free layout</td></tr>
+<tr><td>Statechart</td><td>How one object changes state in response to events</td></tr>
+<tr><td>Activity</td><td>Flow of control between activities (diamonds, fork/join bars, swimlanes)</td></tr>
+</table></div>
+<p>UML unified Booch, Rumbaugh's OMT and Jacobson's OOSE; adopted by the OMG.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Structural = class, object, component, deployment. Behavioral = use case, sequence, collaboration, statechart, activity.</div>
+</article>
+
+<!-- =============================== 6 Normalization defs =============================== -->
+<h2 id="nf">6. Normalization definitions (Ch 14–15)</h2>
+
+<article class="ex" id="m-nfdefs">
+<header><h3>Normal form definitions and the nesting picture</h3><span class="tag hi">Handout</span><span class="src">Ch 14–15; handout 04A p.2 (nested circles)</span></header>
+<div class="simple"><b>In simple words:</b> each normal form is stricter than the one before. 1NF: one value per cell. 2NF: nothing depends on <b>part</b> of the key. 3NF: nothing depends on a <b>non-key</b>. BCNF: <b>only keys</b> decide things. 4NF: no two unrelated lists in one table. 5NF: if a table can only be split correctly into 3, split it.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-nest"></div>
+<div class="scroll"><table>
+<tr><th>Term</th><th>Definition</th></tr>
+<tr><td>Functional dependency</td><td>B is functionally dependent on A (A → B) if each value of A is associated with exactly one value of B</td></tr>
+<tr><td>Determinant</td><td>The attribute(s) on the left-hand side of an FD</td></tr>
+<tr><td>Partial dependency</td><td>A non-key attribute depends on only part of a composite key</td></tr>
+<tr><td>Transitive dependency</td><td>A → B and B → C, so A → C through a non-key B</td></tr>
+<tr><td>UNF</td><td>A table that contains one or more repeating groups</td></tr>
+<tr><td>1NF</td><td>The intersection of each row and column contains one and only one value</td></tr>
+<tr><td>2NF</td><td>1NF and every non-primary-key attribute is fully functionally dependent on the primary key</td></tr>
+<tr><td>3NF</td><td>1NF and 2NF and no non-primary-key attribute is transitively dependent on the primary key</td></tr>
+<tr><td>BCNF</td><td>Every determinant is a candidate key</td></tr>
+<tr><td>4NF</td><td>For every nontrivial multi-valued dependency A ↠ B, A is a candidate key</td></tr>
+<tr><td>5NF</td><td>For every join dependency, each projection includes a candidate key</td></tr>
+</table></div>
+<p><b>Professor's checklist:</b> UNF → find FDs → find PK/CK → 1NF → show anomalies (insert, delete, update) → find partial dependencies → 2NF → show anomalies → find transitive dependencies → 3NF.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 2NF = 1NF + no partial dependency. 3NF = 2NF + no transitive dependency. BCNF = every determinant is a candidate key. 4NF = MVDs. 5NF = join dependencies. 5NF ⊂ 4NF ⊂ BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF.</div>
+</article>
+
+<article class="ex" id="m-arm">
+<header><h3>Armstrong's axioms and the minimal cover</h3><span class="src">§15.1 — US p.434–437 / PDF p.482–485</span></header>
+<div class="simple"><b>In simple words:</b> rules for working out new dependencies from ones you already know, and the smallest set of dependencies that still gives you all the others.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<table>
+<tr><th>Rule</th><th>Statement</th></tr>
+<tr><td><b>1. Reflexivity</b></td><td>If B is a subset of A, then A → B</td></tr>
+<tr><td><b>2. Augmentation</b></td><td>If A → B, then A,C → B,C</td></tr>
+<tr><td><b>3. Transitivity</b></td><td>If A → B and B → C, then A → C</td></tr>
+<tr><td>Self-determination</td><td>A → A</td></tr>
+<tr><td>Decomposition</td><td>A → B,C gives A → B and A → C</td></tr>
+<tr><td>Union</td><td>A → B and A → C gives A → B,C</td></tr>
+<tr><td>Composition</td><td>A → B and C → D gives A,C → B,D</td></tr>
+</table>
+<p><b>Minimal set (cover) conditions:</b> (1) every FD has a <b>single attribute on the right</b>; (2) no attribute on the left can be removed; (3) <b>no FD is redundant</b> (none can be removed).</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Armstrong = Reflexivity, Augmentation, Transitivity. Minimal cover = single RHS, no extra LHS attribute, no redundant FD.</div>
+</article>
+
+<!-- =============================== 7 ER =============================== -->
+<h2 id="er">7. ER notation and definitions (Ch 12 + handouts)</h2>
+
+<article class="ex" id="m-notation">
+<header><h3>Relationship notation the professor accepts</h3><span class="tag hi">Handout</span><span class="src">Handout 04A pp.1, 3–5; 04G p.1 (handwritten)</span></header>
+<div class="simple"><b>In simple words:</b> draw relationships with <b>crow's feet</b>. The crow's foot goes on the "many" side. Never use arrows or Chen diamonds/ovals.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-notation"></div>
+<p>Also accepted: dot notation (dot on the n side), 1 / ∞ labels, and min-max labels such as (1,1), (0,n). Underline PKs; mark FKs with "(FK)". <b>Peter Chen</b> → E/R model; <b>E. F. Codd</b> → relations, relational algebra, relational database.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Use crow's feet. Never arrows or Chen diamonds/ovals. Underline PKs, mark FKs.</div>
+</article>
+
+<article class="ex" id="m-ch12">
+<header><h3>Ch 12 ER definitions</h3><span class="src">§12.1–12.6 — US p.358–377 / PDF p.406–425</span></header>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="scroll"><table>
+<tr><th>Term</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>Entity type</td><td>A group of objects with the same properties and an independent existence</td><td>Staff, Branch</td></tr>
+<tr><td>Entity occurrence</td><td>One uniquely identifiable object of an entity type</td><td>staff SG14</td></tr>
+<tr><td>Relationship type</td><td>A set of meaningful associations among entity types</td><td>Branch Has Staff</td></tr>
+<tr><td>Degree</td><td>Number of participating entity types: binary, ternary, quaternary</td><td>Registers(Staff, Branch, Client) = ternary</td></tr>
+<tr><td>Recursive relationship</td><td>The same entity type takes part more than once, in different roles</td><td>Staff Supervises Staff</td></tr>
+<tr><td>Simple / composite attribute</td><td>One part / several parts</td><td>address = street + city + postcode</td></tr>
+<tr><td>Single- / multi-valued</td><td>One value / several values</td><td>Branch telNo (multi-valued)</td></tr>
+<tr><td>Derived attribute</td><td>Computed from other attributes</td><td>duration = rentFinish − rentStart</td></tr>
+<tr><td>Candidate key</td><td>Minimal set of attributes that uniquely identifies each occurrence</td><td>branchNo, postcode</td></tr>
+<tr><td>Primary / alternate key</td><td>The chosen candidate key / the others</td><td>branchNo / postcode</td></tr>
+<tr><td>Composite key</td><td>A candidate key with 2+ attributes</td><td>(propertyNo, newspaperName, dateAdvert)</td></tr>
+<tr><td>Strong / weak entity</td><td>Exists on its own / depends on an owner entity (no PK of its own)</td><td>Client / Preference</td></tr>
+<tr><td>Multiplicity</td><td>Range of occurrences that may relate to one occurrence of the other entity</td><td>0..1, 1..1, 0..*, 1..*</td></tr>
+</table></div>
+</div></details>
+<div class="memo"><b>Memorize:</b> Degree = number of entities (binary/ternary). Candidate key = minimal unique set; primary = chosen; alternate = the rest. Weak entity depends on an owner. Multiplicity = cardinality + participation (0..1, 1..1, 0..*, 1..*).</div>
+</article>
+
+<!-- =============================== 8 EER =============================== -->
+<h2 id="eer">8. EER definitions and constraints (Ch 13)</h2>
+
+<article class="ex" id="m-eer">
+<header><h3>Superclass, subclass, specialization, generalization, constraints</h3><span class="src">§13.1 — US p.386–392 / PDF p.434–440</span></header>
+<div class="simple"><b>In simple words:</b> EER = ER + <b>sub-types</b>. A parent (Staff) holds the common columns; children (Manager, Secretary) hold only their extras and inherit the rest. Two questions set the constraint: <b>must</b> everyone be a child? <b>can</b> someone be two children?</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-eer"></div>
+<div class="scroll"><table>
+<tr><th>Term</th><th>Definition</th></tr>
+<tr><td>Superclass</td><td>An entity type that includes one or more distinct subgroupings of its occurrences</td></tr>
+<tr><td>Subclass</td><td>A distinct subgrouping of occurrences of an entity type (the relationship is 1:1, "IS-A")</td></tr>
+<tr><td>Attribute inheritance</td><td>A subclass has the superclass attributes plus its own</td></tr>
+<tr><td>Shared subclass</td><td>A subclass with more than one superclass = multiple inheritance (SalesManager)</td></tr>
+<tr><td><b>Specialization</b></td><td>Maximizing the differences between members of an entity by finding their distinguishing characteristics: <b>top-down</b></td></tr>
+<tr><td><b>Generalization</b></td><td>Minimizing the differences between entities by finding their common characteristics: <b>bottom-up</b></td></tr>
+<tr><td>Participation constraint</td><td>Must every superclass member be in a subclass? <b>Mandatory</b> or <b>Optional</b></td></tr>
+<tr><td>Disjoint constraint</td><td>Can a member be in one subclass (<b>Or</b> = disjoint) or more than one (<b>And</b> = nondisjoint)?</td></tr>
+</table></div>
+<table>
+<tr><th>Book example</th><th>Constraint</th></tr>
+<tr><td>Staff → Manager, SalesPersonnel, Secretary</td><td>{Optional, And}</td></tr>
+<tr><td>Staff → FullTimePermanent, PartTimeTemporary</td><td>{Mandatory, Or}</td></tr>
+<tr><td>Staff → Manager, Supervisor (DreamHome)</td><td>{Optional, Or}</td></tr>
+<tr><td>Owner → PrivateOwner, BusinessOwner (DreamHome)</td><td>{Mandatory, Or}</td></tr>
+</table>
+</div></details>
+<div class="memo"><b>Memorize:</b> Specialization = top-down, maximize differences. Generalization = bottom-up, minimize differences. {Mandatory|Optional, Or|And}. Triangle points to the superclass.</div>
+</article>
+
+<!-- =============================== 9 RA =============================== -->
+<h2 id="ra">9. Relational algebra facts (Ch 5)</h2>
+
+<article class="ex" id="m-ra">
+<header><h3>Table 5.1 operations and background facts</h3><span class="tag hi">Handout copy with checkmarks</span><span class="src">US p.121, 132 / PDF p.169, 180; handout 008 p.1</span></header>
+<div class="simple"><b>In simple words:</b> selection picks <b>rows</b>, projection picks <b>columns</b>, product pairs <b>every row with every row</b>, joins keep only the <b>matching</b> pairs.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-ra"></div>
+<div class="scroll"><table>
+<tr><th>✓</th><th>Operation</th><th>Notation</th><th>Function</th></tr>
+<tr><td>✓</td><td>Selection</td><td>σ<sub>predicate</sub>(R)</td><td>Tuples of R that satisfy the predicate</td></tr>
+<tr><td>✓</td><td>Projection</td><td>Π<sub>a1,…,an</sub>(R)</td><td>Vertical subset of R; duplicates eliminated</td></tr>
+<tr><td>✓</td><td>Union</td><td>R ∪ S</td><td>Tuples in R, or S, or both (union-compatible)</td></tr>
+<tr><td>✓</td><td>Set difference</td><td>R − S</td><td>Tuples in R that are not in S</td></tr>
+<tr><td>✓</td><td>Intersection</td><td>R ∩ S</td><td>Tuples in both R and S</td></tr>
+<tr><td>✓</td><td>Cartesian product</td><td>R × S</td><td>Every tuple of R joined with every tuple of S</td></tr>
+<tr><td>✓</td><td>Theta join</td><td>R ⋈<sub>F</sub> S</td><td>Tuples of R × S satisfying predicate F</td></tr>
+<tr><td>✓</td><td>Equijoin</td><td>R ⋈<sub>F</sub> S</td><td>Theta join using only equality</td></tr>
+<tr><td>✓</td><td>Natural join</td><td>R ⋈ S</td><td>Equijoin over all common attributes; one copy of each common attribute removed</td></tr>
+<tr><td></td><td>(Left) outer join</td><td>R ⟕ S</td><td>Join that also keeps R tuples with no match in S</td></tr>
+<tr><td></td><td>Semijoin</td><td>R ⋉<sub>F</sub> S</td><td>Tuples of R that take part in the join</td></tr>
+<tr><td></td><td>Division</td><td>R ÷ S</td><td>Tuples of R that match every tuple of S</td></tr>
+<tr><td></td><td>Aggregate / Grouping</td><td>ℑ<sub>AL</sub>(R) / <sub>GA</sub>ℑ<sub>AL</sub>(R)</td><td>Apply aggregate functions (optionally per group)</td></tr>
+</table></div>
+<ul>
+<li>Relational algebra is <b>procedural</b>; relational calculus is <b>non-procedural</b>; they are equivalent.</li>
+<li><b>Closure:</b> operands and results are relations, so operations can be nested.</li>
+<li><b>5 fundamental operations:</b> Selection, Projection, Cartesian product, Union, Set difference. Join, intersection and division can be built from them.</li>
+<li>Selection and projection are <b>unary</b>; the rest are <b>binary</b>.</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> 5 fundamental = σ, Π, ×, ∪, −. Unary = σ, Π. Algebra = procedural; calculus = non-procedural. R × S has |R|·|S| rows.</div>
+</article>
+
+<!-- =============================== 10 SQL =============================== -->
+<h2 id="sqlfam">10. SQL families, QBE, embedded SQL</h2>
+
+<article class="ex" id="m-sql">
+<header><h3>SQL statement families</h3><span class="tag hi">Handout</span><span class="src">Handout 04G p.2 (Fig 7-2), 299 pp.3–4 (handwritten)</span></header>
+<div class="simple"><b>In simple words:</b> <b>DDL</b> builds the structure; <b>DML</b> works with the data; <b>QBE</b> is a fill-in-the-grid way to ask questions; <b>embedded SQL</b> is SQL inside another language's program.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-sql"></div>
+<ul>
+<li><b>QBE = Query By Example:</b> a GUI query language: fill in an example in a table skeleton instead of typing SQL. Created at IBM; the professor wrote "GUI" next to it.</li>
+<li><b>Embedded SQL:</b> SQL statements inside a host-language program, e.g. C++ with Oracle Pro*C++. A precompiler (DML preprocessor) turns the SQL into host-language function calls.</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> DDL = CREATE/ALTER/DROP/TRUNCATE. DML = SELECT/INSERT/UPDATE/DELETE/MERGE. QBE = GUI query. Embedded SQL = SQL in a host language (C++ via Pro*C++).</div>
+</article>
+
+<!-- =============================== 11 PL/SQL =============================== -->
+<h2 id="pls">11. PL/SQL basics (Ch 8, regular exam pages)</h2>
+
+<article class="ex" id="m-plsql">
+<header><h3>Impedance mismatch, the PL/SQL block, declarations, cursors</h3><span class="tag hi">Regular exam pages</span><span class="src">§8.1 — US p.223–229 / PDF p.271–277</span></header>
+<div class="simple"><b>In simple words:</b> SQL handles <b>whole sets of rows</b>; languages like C handle <b>one row at a time</b>. Mixing them is awkward, so SQL got its own programming features: SQL/PSM in the standard, <b>PL/SQL</b> in Oracle.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-plsql"></div>
+<ul>
+<li><b>Impedance mismatch:</b> SQL is declarative and set-at-a-time; a 3GL like C is procedural and row-at-a-time; they also use different types. Conversion costs up to ~30% of programming effort.</li>
+<li><b>Declarations:</b> <code>vRent NUMBER(6,2) NOT NULL := 600;</code> (NOT NULL needs an initial value) · <code>CONSTANT</code> · <code>%TYPE</code> = same type as a column or variable · <code>%ROWTYPE</code> = a whole row. %TYPE and %ROWTYPE are not standard SQL.</li>
+<li><b>Assignment:</b> <code>:=</code> or <code>SELECT … INTO</code> (standard SQL uses <code>SET</code>).</li>
+<li><b>Control:</b> IF … THEN … <b>ELSIF</b> … ELSE … END IF (standard SQL writes ELSEIF); CASE; LOOP … EXIT WHEN; WHILE; FOR.</li>
+<li><b>Exceptions:</b> raised automatically (e.g. <b>NO_DATA_FOUND</b> when SELECT INTO finds no row) or with <code>RAISE</code>; handled in the EXCEPTION part.</li>
+<li><b>Cursor:</b> SELECT INTO works for exactly one row; for 0, 1 or many rows use a cursor (a pointer to one row at a time): <b>declare, open, fetch, close</b>.</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> Block = DECLARE (optional) / BEGIN (required) / EXCEPTION (optional) / END. %TYPE = column type, %ROWTYPE = row type. NO_DATA_FOUND = SELECT INTO found nothing. Cursor = declare, open, fetch, close.</div>
+</article>
+
+<!-- =============================== 12 Background =============================== -->
+<h2 id="bg">12. Background (Intro handout)</h2>
+
+<article class="ex" id="m-dbdef">
+<header><h3>Definitions of database and DBMS</h3><span class="tag hi">Handout</span><span class="src">Handout 01a p.1 (handwritten)</span></header>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<p><b>Database:</b> a collection of data which is shared and used <b>concurrently</b> for multiple purposes. The data are organized by certain data structures.</p>
+<p><b>DBMS:</b> a collection of routines, usually in an integrated package, for efficiently storing, modifying and retrieving data for shared, concurrent use by several users, with consideration for data <b>integrity</b>, <b>protection</b> and <b>privacy</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Database = shared, concurrent, multi-purpose data. DBMS = routines to store, modify, retrieve data for shared concurrent use + integrity, protection, privacy.</div>
+</article>
+
+<article class="ex" id="m-struct">
+<header><h3>DBMS, database and application system structure</h3><span class="src">Handout 01a p.2; Connolly Fig 3.20 (01a p.3)</span></header>
+<div class="simple"><b>In simple words:</b> four kinds of users reach the data through different doors, but everything goes through the <b>database manager</b> and the <b>file manager</b> to the disk.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-struct"></div>
+<ul>
+<li><b>Query processor:</b> turns queries into low-level instructions for the database manager.</li>
+<li><b>Database manager:</b> interfaces with user programs and queries; checks the external and conceptual schemas; calls the file manager.</li>
+<li><b>File manager:</b> manipulates storage files, allocates disk space, maintains indexes.</li>
+<li><b>DML preprocessor:</b> converts DML embedded in an application into host-language function calls.</li>
+<li><b>DDL compiler:</b> converts DDL into tables of metadata stored in the catalog (data dictionary).</li>
+<li><b>Catalog manager:</b> manages the system catalog.</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> Users → (application programs / system calls / queries / database scheme) → (object code / DML precompiler / query processor / DDL compiler) → database manager → file manager → disk (data files + data dictionary).</div>
+</article>
+
+<article class="ex" id="m-ansi">
+<header><h3>ANSI/X3/SPARC three-level architecture</h3><span class="tag hi">Handout</span><span class="src">Handout 01a p.4</span></header>
+<div class="simple"><b>In simple words:</b> three ways to look at the same data: what <b>each user</b> sees, what the <b>whole organization</b> has, and how it's <b>stored on disk</b>. The levels are separated so you can change one without breaking another.</div>
+<details class="ans" open><summary>The facts</summary><div class="body">
+<div class="erd" id="d-ansi"></div>
+<table>
+<tr><th>Level</th><th>View</th><th>Also called</th></tr>
+<tr><td>External</td><td>Individual users' views</td><td>Views, subschema, external schema</td></tr>
+<tr><td>Conceptual</td><td>The organization's view of the whole database</td><td>Conceptual schema</td></tr>
+<tr><td>Internal</td><td>Physical storage</td><td>Internal schema</td></tr>
+</table>
+<p><b>Logical data independence</b> (between external and conceptual): change the conceptual schema without changing user views. <b>Physical data independence</b> (between conceptual and internal): change storage without changing the conceptual schema.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> External (user views) / Conceptual (organization) / Internal (physical). Logical independence upper, physical independence lower.</div>
+</article>
+
+</main>
+<footer>Recreated from the course handouts and Connolly &amp; Begg, <i>Database Systems</i> 6e, for personal exam study. Page numbers: US edition / this folder's Global PDF (= US + 48).</footer>
+
+<script>
+// ---------- small SVG helpers (all colors come from the theme variables) ----------
+const SVGNS = "http://www.w3.org/2000/svg";
+function svg(w, h, body, label) {
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" style="max-width:100%;height:auto" role="img" aria-label="${label || ""}" xmlns="${SVGNS}">${body}</svg>`;
+}
+function txt(x, y, s, cls = "dg-s", anchor = "middle") {
+  return `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+}
+// lines: array of strings; first is bold unless o.plain
+function box(x, y, w, h, lines, o = {}) {
+  let r = `<rect class="dg-b ${o.cls || ""}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.sq ? 0 : 6}"/>`;
+  const n = lines.length, lh = 15, y0 = y + h / 2 - ((n - 1) * lh) / 2 + 4;
+  lines.forEach((s, i) => (r += txt(x + w / 2, y0 + i * lh, s, i === 0 && !o.plain ? "dg-t" : "dg-s")));
+  return r;
+}
+function cyl(x, y, w, h, lines, cls = "") {
+  const ry = 7;
+  let r = `<path class="dg-b ${cls}" d="M${x},${y + ry} v${h - 2 * ry} a${w / 2},${ry} 0 0 0 ${w},0 v${-(h - 2 * ry)}"/>`;
+  r += `<ellipse class="dg-b ${cls}" cx="${x + w / 2}" cy="${y + ry}" rx="${w / 2}" ry="${ry}"/>`;
+  const n = lines.length, y0 = y + h / 2 - ((n - 1) * 15) / 2 + 8;
+  lines.forEach((s, i) => (r += txt(x + w / 2, y0 + i * 15, s, i === 0 ? "dg-t" : "dg-s")));
+  return r;
+}
+function arr(x1, y1, x2, y2, o = {}) {
+  let r = `<line class="dg-l ${o.dash ? "dash" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#ah)"${o.both ? ' marker-start="url(#ah)"' : ""}/>`;
+  if (o.label) r += txt(o.lx != null ? o.lx : (x1 + x2) / 2, o.ly != null ? o.ly : (y1 + y2) / 2 - 6, o.label, o.lcls || "dg-m");
+  return r;
+}
+function line(x1, y1, x2, y2, dash) {
+  return `<line class="dg-l ${dash ? "dash" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+}
+function grid(x, y, cols, rows, cw, ch, clsAt) {
+  let r = "";
+  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++)
+    r += `<rect class="dg-b ${clsAt ? clsAt(i, j) : ""}" x="${x + j * cw}" y="${y + i * ch}" width="${cw}" height="${ch}"/>`;
+  return r;
+}
+function put(id, html) { const n = document.getElementById(id); if (n) n.innerHTML = html; }
+
+// 1. DA vs DBA across the lifecycle
+(() => {
+  const st = [["Database", "planning"], ["Requirements", "analysis"], ["Conceptual", "design"], ["Logical", "design"], ["Physical", "design"], ["Implementation,", "maintenance"]];
+  let b = "";
+  st.forEach((s, i) => (b += box(10 + i * 118, 62, 110, 44, s, { plain: true, cls: i === 3 ? "hl" : "" })));
+  b += box(10, 16, 464, 30, ["DA — planner: managerial, DBMS-independent"], { cls: "ac" });
+  b += box(364, 122, 346, 30, ["DBA — builder: technical, DBMS-dependent"], { cls: "mu" });
+  b += line(242, 46, 242, 62, true) + line(537, 106, 537, 122, true);
+  put("d-dadba", svg(720, 160, b, "DA covers planning to logical design; DBA covers logical design to maintenance"));
+})();
+
+// 2. Partitioning (Step 7.7)
+(() => {
+  let b = txt(115, 16, "Horizontal = split the ROWS", "dg-t") + txt(530, 16, "Vertical = split the COLUMNS", "dg-t");
+  b += grid(20, 40, 3, 4, 34, 22, (i) => (i < 2 ? "hl" : "ac"));
+  b += arr(132, 84, 172, 84);
+  b += grid(185, 30, 3, 2, 34, 22, () => "hl") + grid(185, 100, 3, 2, 34, 22, () => "ac");
+  b += txt(115, 160, "e.g. one partition per property type", "dg-m");
+  b += grid(365, 40, 3, 4, 34, 22, (i, j) => ["mu", "hl", "ac"][j]);
+  b += arr(475, 84, 515, 84);
+  b += grid(528, 40, 2, 4, 34, 22, (i, j) => ["mu", "hl"][j]) + grid(612, 40, 2, 4, 34, 22, (i, j) => ["mu", "ac"][j]);
+  b += txt(530, 160, "grey = primary key, copied into both parts", "dg-m");
+  put("d-part", svg(700, 175, b, "Horizontal and vertical partitioning"));
+})();
+
+// 3. Lifecycle (Fig 10.1)
+(() => {
+  const c = ["Database planning", "System definition", "Requirements collection and analysis", "Database design", "Prototyping (optional)", "Implementation", "Data conversion and loading", "Testing", "Operational maintenance"];
+  let b = "";
+  c.forEach((s, i) => {
+    const y = 10 + i * 46;
+    const lines = i === 3 ? ["Database design", "conceptual → logical → physical"] : [s];
+    b += box(190, y, 260, 32, lines, { cls: i === 3 ? "ac" : "", plain: i !== 3 });
+    if (i < c.length - 1) b += arr(320, y + 32, 320, y + 46);
+  });
+  const y3 = 10 + 3 * 46;
+  b += box(10, y3, 160, 32, ["Application design"], { plain: true });
+  b += box(470, y3, 160, 32, ["DBMS selection", "(optional)"], { plain: true, cls: "dash" });
+  b += line(170, y3 + 16, 190, y3 + 16) + line(450, y3 + 16, 470, y3 + 16);
+  put("d-life", svg(640, 420, b, "Database system development lifecycle"));
+})();
+
+// 4. Steps 1-8 with phase bands
+(() => {
+  const s = [["Step 1", "Build conceptual data model"], ["Step 2", "Build logical data model"], ["Step 3", "Translate logical data model for target DBMS"], ["Step 4", "Design file organizations and indexes"], ["Step 5", "Design user views"], ["Step 6", "Design security mechanisms"], ["Step 7", "Consider controlled redundancy (= denormalization)"], ["Step 8", "Monitor and tune the operational system"]];
+  let b = "";
+  const band = (r0, n, label, cls) => (b += box(10, 10 + r0 * 40, 140, n * 40 - 8, [label], { cls }));
+  band(0, 1, "Conceptual", "ac"); band(1, 1, "Logical", "hl"); band(2, 6, "Physical", "mu");
+  s.forEach(([k, v], i) => {
+    const y = 10 + i * 40;
+    b += `<rect class="dg-b ${i === 6 ? "ac" : ""}" x="165" y="${y}" width="485" height="32" rx="6"/>`;
+    b += txt(178, y + 21, k, "dg-t", "start") + txt(240, y + 21, v, "dg-s", "start");
+  });
+  put("d-steps", svg(660, 335, b, "Methodology steps 1 to 8"));
+})();
+
+// 5. Design phases
+(() => {
+  let b = "";
+  const P = [["Conceptual", "WHAT data exists", "(ER diagram)", "no data model, no DBMS"], ["Logical", "relational tables,", "normalized", "no specific DBMS"], ["Physical", "a specific DBMS (Oracle)", "files, indexes, security", "on secondary storage"]];
+  P.forEach((p, i) => { b += box(10 + i * 240, 15, 200, 86, p, { cls: ["ac", "hl", "mu"][i] }); if (i < 2) b += arr(210 + i * 240, 58, 250 + i * 240, 58); });
+  b += arr(60, 125, 640, 125, { label: "more technical, less abstract", ly: 119 });
+  put("d-phases", svg(700, 135, b, "Conceptual, logical and physical design"));
+})();
+
+// 6. Client-server (Fig 11-1)
+(() => {
+  let b = box(10, 20, 160, 70, ["Users / devices", "browser or app", "(client software)"], { cls: "hl" });
+  b += box(205, 20, 140, 70, ["Internet", "routers"]);
+  b += box(380, 20, 150, 70, ["Server", "service software"], { cls: "ac" });
+  b += cyl(570, 20, 130, 70, ["Database"]);
+  b += arr(170, 55, 205, 55, { both: true }) + arr(345, 55, 380, 55, { both: true }) + arr(530, 55, 570, 55, { both: true });
+  put("d-cs", svg(710, 105, b, "Client-server architecture"));
+})();
+
+// 7. Two-tier vs three-tier (Fig 11-2)
+(() => {
+  let b = txt(10, 18, "Three-tier: Web server and DBMS on SEPARATE computers", "dg-t", "start");
+  b += box(10, 32, 150, 56, ["Tier 1: Browser", "JavaScript"], { cls: "hl" });
+  b += box(230, 32, 150, 56, ["Tier 2: Web server", "PHP"], { cls: "ac" });
+  b += box(450, 32, 150, 56, ["Tier 3: DBMS", "SQL, SQL/PSM"], { cls: "mu" });
+  b += cyl(625, 32, 85, 56, ["DB"]);
+  b += arr(160, 60, 230, 60, { both: true }) + arr(380, 60, 450, 60, { both: true }) + arr(600, 60, 625, 60);
+  b += txt(195, 100, "page request", "dg-m") + txt(415, 100, "DB request", "dg-m");
+  b += txt(10, 128, "Two-tier: Web server and DBMS on the SAME computer", "dg-t", "start");
+  b += box(10, 150, 150, 56, ["Browser", "JavaScript"], { cls: "hl" });
+  b += `<rect class="dg-b none dash" x="215" y="138" width="395" height="80" rx="8"/>`;
+  b += box(230, 150, 165, 56, ["Web server", "PHP"], { cls: "ac" });
+  b += box(430, 150, 165, 56, ["DBMS", "SQL, SQL/PSM"], { cls: "mu" });
+  b += txt(412, 233, "one computer", "dg-m");
+  b += cyl(625, 150, 85, 56, ["DB"]);
+  b += arr(160, 178, 230, 178, { both: true }) + arr(395, 178, 430, 178, { both: true }) + arr(595, 178, 625, 178);
+  put("d-tier", svg(720, 245, b, "Two-tier and three-tier architectures"));
+})();
+
+// 8. Standards
+(() => {
+  let b = txt(10, 16, "Microsoft line", "dg-m", "start");
+  const M = [["ODBC", "early 1990s", "relational only"], ["OLE DB", "mid 1990s, COM,", "any kind of data"], ["ADO", "OLE DB for VB", "and scripts"], ["ADO.NET", ".NET Framework"]];
+  M.forEach((m, i) => { b += box(10 + i * 178, 26, 150, 64, m, { cls: i === 0 ? "hl" : i === 1 ? "ac" : "" }); if (i < 3) b += arr(160 + i * 178, 58, 188 + i * 178, 58); });
+  b += txt(10, 116, "Java (Oracle) and open-source side", "dg-m", "start");
+  const J = [["JDBC", "Java DB access", "(modeled after ODBC)"], ["JDO", "Java Data Objects"], ["JSP", "HTML + Java", "→ servlets (Tomcat)"], ["AMP / LAMP / WAMP", "Apache + MySQL + PHP"]];
+  J.forEach((m, i) => (b += box(10 + i * 178, 126, 150, 64, m, { cls: "mu" })));
+  put("d-std", svg(720, 200, b, "Database access standards"));
+})();
+
+// 9. ODBC architecture (Fig 11-5)
+(() => {
+  let b = `<rect class="dg-b none dash" x="5" y="22" width="465" height="200" rx="8"/>` + txt(237, 16, "Application server", "dg-m");
+  b += `<rect class="dg-b none dash" x="500" y="22" width="210" height="200" rx="8"/>` + txt(605, 16, "Database server(s)", "dg-m");
+  b += box(15, 97, 110, 50, ["Application"], { cls: "hl" });
+  b += box(160, 97, 120, 50, ["Driver", "manager"], { cls: "ac" });
+  const D = [["Driver", "for Oracle"], ["Driver", "for SQL Server"], ["Driver", "for dBase files"]];
+  const S = [["Oracle", "database"], ["SQL Server", "database"], ["dBase", "files"]];
+  b += arr(125, 122, 160, 122);
+  D.forEach((d, i) => {
+    const y = 32 + i * 65;
+    b += box(320, y, 130, 50, d);
+    b += arr(280, 122, 320, y + 25);
+    b += cyl(530, y - 2, 160, 54, S[i]);
+    b += arr(450, y + 25, 530, y + 25);
+  });
+  put("d-odbc", svg(720, 230, b, "ODBC architecture"));
+})();
+
+// 10. Single-tier vs multiple-tier driver (Fig 11-6)
+(() => {
+  let b = txt(10, 16, "Single-tier driver: the driver does the SQL work itself", "dg-t", "start");
+  b += box(10, 28, 100, 46, ["Application"], { plain: true }) + box(135, 28, 110, 46, ["Driver", "manager"], { plain: true });
+  b += box(270, 28, 170, 46, ["Single-tier driver", "ODBC calls + SQL"], { cls: "ac" });
+  b += cyl(560, 24, 150, 54, ["Data files", "(e.g. dBase)"]);
+  b += arr(110, 51, 135, 51) + arr(245, 51, 270, 51) + arr(440, 51, 560, 51, { label: "file I/O commands" });
+  b += txt(10, 112, "Multiple-tier driver: the driver passes the SQL to a DBMS", "dg-t", "start");
+  b += box(10, 124, 100, 46, ["Application"], { plain: true }) + box(135, 124, 110, 46, ["Driver", "manager"], { plain: true });
+  b += box(270, 124, 170, 46, ["Multiple-tier driver", "ODBC calls only"], { cls: "hl" });
+  b += box(490, 124, 80, 46, ["DBMS"], { cls: "mu" });
+  b += cyl(600, 120, 110, 54, ["Database"]);
+  b += arr(110, 147, 135, 147) + arr(245, 147, 270, 147) + arr(440, 147, 490, 147, { label: "SQL" }) + arr(570, 147, 600, 147);
+  put("d-drv", svg(720, 185, b, "Single-tier versus multiple-tier ODBC drivers"));
+})();
+
+// 11. Rowset vs recordset
+(() => {
+  let b = `<ellipse class="dg-b mu" cx="230" cy="112" rx="220" ry="100"/>`;
+  b += txt(230, 40, "ROWSET", "dg-t") + txt(230, 57, "any data that has rows (e.g. email)", "dg-s");
+  b += `<ellipse class="dg-b hl" cx="230" cy="140" rx="140" ry="58"/>`;
+  b += txt(230, 128, "RECORDSET", "dg-t") + txt(230, 146, "abstraction of a relation", "dg-s") + txt(230, 162, "(columns are called Fields)", "dg-s");
+  put("d-rowset", svg(460, 222, b, "A recordset is a subtype of a rowset"));
+})();
+
+// 12. HTTP
+(() => {
+  let b = box(50, 10, 120, 30, ["Client (browser)"], { cls: "hl" }) + box(350, 10, 120, 30, ["Web server"], { cls: "ac" });
+  b += line(110, 40, 110, 215, true) + line(410, 40, 410, 215, true);
+  b += arr(110, 75, 410, 75, { label: "1  Connection: client connects", lcls: "dg-s" });
+  b += arr(110, 115, 410, 115, { label: "2  Request: client sends a request message", lcls: "dg-s" });
+  b += arr(410, 155, 110, 155, { label: "3  Response: e.g. an HTML page", lcls: "dg-s" });
+  b += arr(410, 195, 110, 195, { label: "4  Close: server closes the connection", lcls: "dg-s" });
+  put("d-http", svg(520, 222, b, "HTTP four stages"));
+})();
+
+// 13. CGI 8 steps
+(() => {
+  const X = [100, 320, 540];
+  let b = box(30, 10, 140, 30, ["Browser"], { cls: "hl" }) + box(250, 10, 140, 30, ["Web server"], { cls: "ac" }) + box(470, 10, 140, 30, ["CGI script"], { cls: "mu" });
+  X.forEach((x) => (b += line(x, 40, x, 405, true)));
+  const S = [[0, "1  User clicks a link / button"], [0, 1, "2  Ask permission to run the script"], [1, "3  Check config + access files"], [1, 2, "4  Set env variables, launch script"], [2, "5  Read env variables + STDIN"], [2, 1, "6  MIME header + output to STDOUT"], [1, 0, "7  Send output, close connection"], [0, "8  Browser displays the result"]];
+  S.forEach((s, i) => {
+    const y = 72 + i * 44;
+    if (s.length === 2) b += box(X[s[0]] - 92, y - 15, 184, 30, [s[1]], { plain: true });
+    else b += arr(X[s[0]], y, X[s[1]], y, { label: s[2], lcls: "dg-s" });
+  });
+  put("d-cgi", svg(640, 412, b, "The eight steps of running a CGI script"));
+})();
+
+// 14. Generations
+(() => {
+  const G = [["1st generation", "Hierarchical + Network", "navigational access,", "little data independence"], ["2nd generation", "Relational (Codd, 1970)", "data independence,", "limited modeling"], ["3rd generation", "Object-oriented +", "Object-relational", "complex applications"]];
+  let b = "";
+  G.forEach((g, i) => { b += box(10 + i * 240, 10, 200, 84, g, { cls: ["mu", "hl", "ac"][i] }); if (i < 2) b += arr(210 + i * 240, 52, 250 + i * 240, 52); });
+  put("d-gen", svg(700, 104, b, "Three generations of DBMSs"));
+})();
+
+// 15. OODBMS server types (Fig 27.12)
+(() => {
+  const R = [["Object server", "objects", ["Client", "transactions, language"], ["Server", "storage, locks, recovery"], "hl", "hl", "work is shared"], ["Page server", "pages", ["Client", "does most of the work"], ["Server", "only supplies pages"], "hl", "", "client does the work"], ["Database server", "requests / results", ["Client", "passes requests"], ["Server", "does most of the work"], "", "hl", "server does the work (RDBMS way)"]];
+  let b = "";
+  R.forEach((r, i) => {
+    const y = 12 + i * 70;
+    b += txt(10, y + 20, r[0], "dg-t", "start") + txt(10, y + 37, r[6], "dg-m", "start");
+    b += box(250, y, 160, 46, r[2], { cls: r[4] }) + box(520, y, 160, 46, r[3], { cls: r[5] });
+    b += arr(410, y + 23, 520, y + 23, { both: true, label: r[1] });
+  });
+  put("d-srv", svg(690, 222, b, "Object server, page server and database server"));
+})();
+
+// 16. UML tree
+(() => {
+  let b = box(270, 10, 160, 34, ["UML diagrams"], { cls: "ac" });
+  b += box(60, 84, 220, 34, ["Structural (static)"], { cls: "hl" }) + box(420, 84, 220, 34, ["Behavioral (dynamic)"], { cls: "mu" });
+  b += line(350, 44, 170, 84) + line(350, 44, 530, 84);
+  b += box(60, 140, 220, 84, ["Class", "Object", "Component", "Deployment"], { plain: true });
+  b += box(420, 140, 220, 92, ["Use case", "Sequence", "Collaboration", "Statechart", "Activity"], { plain: true });
+  b += line(170, 118, 170, 140) + line(530, 118, 530, 140);
+  put("d-uml", svg(700, 242, b, "UML structural and behavioral diagrams"));
+})();
+
+// 17. Normal forms nesting
+(() => {
+  const E = [[130, 170, 120, "1NF", 31], [140, 135, 95, "2NF", 65], [150, 100, 72, "3NF", 98], [160, 68, 50, "BCNF", 129], [170, 40, 30, "4NF", 160]];
+  let b = "";
+  E.forEach(([cy, rx, ry, t, ty], i) => (b += `<ellipse class="dg-b ${i === 3 ? "ac" : i === 2 ? "hl" : "none"}" cx="180" cy="${cy}" rx="${rx}" ry="${ry}"/>` + txt(180, ty, t, "dg-t")));
+  b += `<ellipse class="dg-b mu" cx="180" cy="183" rx="17" ry="11"/>` + `<text class="dg-s" x="180" y="187" text-anchor="middle" style="font-size:10px">5NF</text>`;
+  put("d-nest", svg(360, 260, b, "Nested normal forms"));
+})();
+
+// 18. ER notation
+(() => {
+  const crow = (x, y, dir) => `<path class="dg-l" d="M${x - 14 * dir},${y} L${x},${y - 8} M${x - 14 * dir},${y} L${x},${y} M${x - 14 * dir},${y} L${x},${y + 8}"/>`;
+  const bar = (x, y) => line(x, y - 8, x, y + 8);
+  const circ = (x, y) => `<circle class="dg-b" cx="${x}" cy="${y}" r="5"/>`;
+  const ent = (x, y, t) => box(x, y - 13, 58, 26, [t], { plain: true });
+  let b = txt(10, 18, "Accepted (crow's feet)", "dg-g", "start");
+  const rows = [["1 : 1", ""], ["1 : n", "n"], ["m : n", "mn"]];
+  rows.forEach(([lab, k], i) => {
+    const y = 48 + i * 40;
+    b += txt(10, y + 4, lab, "dg-t", "start") + ent(70, y, "A") + ent(272, y, "B") + line(128, y, 272, y);
+    if (k.includes("n")) b += crow(272, y, 1);
+    if (k.includes("m")) b += crow(128, y, -1);
+  });
+  b += txt(10, 180, "Min / max markers (read the mark next to the entity)", "dg-m", "start");
+  const M = [["exactly one", (x, y) => bar(x - 8, y) + bar(x - 14, y)], ["zero or one", (x, y) => bar(x - 10, y) + circ(x - 22, y)], ["one or many", (x, y) => crow(x, y, 1) + bar(x - 20, y)], ["zero or many", (x, y) => crow(x, y, 1) + circ(x - 24, y)]];
+  M.forEach(([lab, f], i) => {
+    const y = 202 + i * 28;
+    b += line(40, y, 120, y) + f(120, y) + `<rect class="dg-b" x="120" y="${y - 10}" width="14" height="20"/>` + txt(148, y + 4, lab, "dg-s", "start");
+  });
+  b += txt(420, 18, "NOT accepted", "dg-a", "start");
+  b += ent(420, 60, "A") + ent(610, 60, "B") + `<line class="dg-l" x1="610" y1="60" x2="478" y2="60" marker-end="url(#ah)"/>`;
+  b += line(530, 40, 560, 80).replace("dg-l", "dg-x") + line(560, 40, 530, 80).replace("dg-l", "dg-x");
+  b += txt(545, 100, "arrows", "dg-m");
+  b += box(420, 140, 58, 26, ["A"], { plain: true, sq: true }) + box(610, 140, 58, 26, ["B"], { plain: true, sq: true });
+  b += `<path class="dg-b" d="M544,133 L574,153 L544,173 L514,153 Z"/>` + line(478, 153, 514, 153) + line(574, 153, 610, 153);
+  b += `<ellipse class="dg-b" cx="449" cy="200" rx="32" ry="13"/>` + line(449, 166, 449, 187) + txt(449, 204, "attr", "dg-s");
+  b += line(530, 128, 560, 178).replace("dg-l", "dg-x") + line(560, 128, 530, 178).replace("dg-l", "dg-x");
+  b += txt(560, 236, "Chen diamonds and ovals", "dg-m");
+  put("d-notation", svg(700, 300, b, "Accepted and not accepted relationship notations"));
+})();
+
+// 19. EER hierarchy
+(() => {
+  let b = `<rect class="dg-b" x="260" y="10" width="180" height="96" rx="3"/><rect class="dg-b mu" x="260" y="10" width="180" height="24" rx="3"/>`;
+  b += txt(350, 26, "Staff (superclass)", "dg-t");
+  ["staffNo", "name", "position", "salary"].forEach((a, i) => (b += `<text class="dg-s" x="268" y="${50 + i * 16}"${i === 0 ? ' style="text-decoration:underline;font-weight:600"' : ""}>${a}</text>`));
+  b += `<path class="dg-l" d="M350,106 L340,122 L360,122 Z"/>` + line(350, 122, 350, 146) + txt(366, 140, "{Optional, And}", "dg-a", "start");
+  b += line(110, 146, 590, 146);
+  const S = [["Manager", "mgrStartDate", "bonus"], ["SalesPersonnel", "salesArea", "carAllowance"], ["Secretary", "typingSpeed"]];
+  S.forEach((s, i) => {
+    const x = 30 + i * 240;
+    b += line(x + 80, 146, x + 80, 170);
+    b += `<rect class="dg-b" x="${x}" y="170" width="160" height="${30 + 16 * (s.length - 1)}" rx="3"/><rect class="dg-b hl" x="${x}" y="170" width="160" height="24" rx="3"/>`;
+    b += txt(x + 80, 186, s[0], "dg-t");
+    s.slice(1).forEach((a, j) => (b += txt(x + 8, 210 + j * 16, a, "dg-s", "start")));
+  });
+  b += txt(350, 250, "Subclasses inherit staffNo, name, position, salary and add their own attributes", "dg-m");
+  put("d-eer", svg(700, 260, b, "Staff superclass with three subclasses"));
+})();
+
+// 20. Relational algebra pictures
+(() => {
+  const P = (i) => ({ x: 10 + (i % 4) * 176, y: 10 + Math.floor(i / 4) * 130 });
+  let b = "";
+  const frame = (i, title) => { const { x, y } = P(i); return `<rect class="dg-b none" x="${x}" y="${y}" width="168" height="120" rx="8"/>` + txt(x + 84, y + 18, title, "dg-t"); };
+  // selection
+  let p = P(0); b += frame(0, "σ Selection = rows") + grid(p.x + 34, p.y + 30, 4, 4, 25, 18, (i) => (i === 1 || i === 3 ? "hl" : ""));
+  p = P(1); b += frame(1, "Π Projection = columns") + grid(p.x + 34, p.y + 30, 4, 4, 25, 18, (i, j) => (j === 0 || j === 2 ? "hl" : ""));
+  p = P(2); b += frame(2, "× Product") + grid(p.x + 14, p.y + 34, 1, 2, 22, 16, () => "hl") + txt(p.x + 50, p.y + 52, "×", "dg-t") + grid(p.x + 62, p.y + 30, 1, 3, 22, 16, () => "ac") + txt(p.x + 98, p.y + 52, "=", "dg-t");
+  b += grid(p.x + 110, p.y + 28, 2, 6, 22, 13, (i, j) => (j === 0 ? "hl" : "ac")) + txt(p.x + 60, p.y + 108, "2 × 3 = 6 rows", "dg-m");
+  const venn = (i, title, mode) => {
+    const q = P(i), ax = q.x + 66, bx = q.x + 102, cy = q.y + 68, id = "cp" + i;
+    let s = frame(i, title) + `<defs><clipPath id="${id}"><circle cx="${ax}" cy="${cy}" r="30"/></clipPath></defs>`;
+    if (mode === "u") s += `<circle class="dg-b hl" cx="${ax}" cy="${cy}" r="30"/><circle class="dg-b hl" cx="${bx}" cy="${cy}" r="30"/><circle class="dg-b none" cx="${ax}" cy="${cy}" r="30"/>`;
+    if (mode === "i") s += `<circle class="dg-b" cx="${ax}" cy="${cy}" r="30"/><circle class="dg-b" cx="${bx}" cy="${cy}" r="30"/><circle class="dg-f" cx="${bx}" cy="${cy}" r="30" clip-path="url(#${id})"/><circle class="dg-b none" cx="${ax}" cy="${cy}" r="30"/><circle class="dg-b none" cx="${bx}" cy="${cy}" r="30"/>`;
+    if (mode === "d") s += `<circle class="dg-b hl" cx="${ax}" cy="${cy}" r="30"/><circle class="dg-b" cx="${bx}" cy="${cy}" r="30"/><circle class="dg-b none" cx="${ax}" cy="${cy}" r="30"/>`;
+    s += txt(ax - 12, cy + 4, "R", "dg-t") + txt(bx + 12, cy + 4, "S", "dg-t");
+    return s;
+  };
+  b += venn(3, "∪ Union = R or S", "u") + venn(4, "∩ Intersection = both", "i") + venn(5, "− Difference = R not S", "d");
+  p = P(6); b += frame(6, "⋈ Join") + txt(p.x + 84, p.y + 46, "pairs from R × S whose", "dg-s") + txt(p.x + 84, p.y + 62, "common values match;", "dg-s") + txt(p.x + 84, p.y + 78, "natural join drops the", "dg-s") + txt(p.x + 84, p.y + 94, "duplicate column", "dg-s");
+  p = P(7); b += `<rect class="dg-b ac" x="${p.x}" y="${p.y}" width="168" height="120" rx="8"/>` + txt(p.x + 84, p.y + 22, "5 fundamental", "dg-t") + txt(p.x + 84, p.y + 52, "σ  Π  ×  ∪  −", "dg-a") + txt(p.x + 84, p.y + 80, "unary: σ, Π", "dg-s") + txt(p.x + 84, p.y + 98, "the rest are binary", "dg-s");
+  put("d-ra", svg(716, 272, b, "Relational algebra operations"));
+})();
+
+// 21. SQL families
+(() => {
+  let b = box(290, 10, 120, 32, ["SQL"], { cls: "ac" });
+  const F = [["DDL (definition)", "CREATE, ALTER,", "DROP, TRUNCATE"], ["DML (manipulation)", "SELECT, INSERT, UPDATE,", "DELETE, MERGE"], ["Views", "CREATE / ALTER /", "DROP VIEW"], ["SQL/PSM", "functions, triggers,", "stored procedures"]];
+  F.forEach((f, i) => { const x = 10 + i * 172; b += box(x, 84, 162, 66, f, { cls: i < 2 ? "hl" : "" }); b += line(350, 42, x + 81, 84); });
+  put("d-sql", svg(700, 160, b, "SQL statement families"));
+})();
+
+// 22. PL/SQL block
+(() => {
+  let b = box(20, 10, 480, 44, ["DECLARE   (optional)", "variables, constants, cursors, user-defined exceptions"], { cls: "dash" });
+  b += box(20, 64, 480, 44, ["BEGIN   (mandatory)", "executable statements: SQL + IF, LOOP, assignments"], { cls: "ac" });
+  b += box(20, 118, 480, 44, ["EXCEPTION   (optional)", "handlers, e.g. WHEN NO_DATA_FOUND THEN …"], { cls: "dash" });
+  b += box(20, 172, 480, 30, ["END;"], { cls: "mu" });
+  put("d-plsql", svg(520, 212, b, "PL/SQL block structure"));
+})();
+
+// 23. DBMS structure (handout 01a p.2)
+(() => {
+  const cx = [95, 270, 445, 620], w = 160;
+  const U = [["Naive users"], ["Application", "programmers"], ["Casual users"], ["Database", "administrator"]];
+  const I = ["Application programs", "System calls", "Query", "Database scheme"];
+  const C = [["Application program", "object code"], ["DML precompiler", "→ object code"], ["Query processor"], ["DDL compiler"]];
+  let b = "";
+  cx.forEach((x, i) => {
+    b += box(x - w / 2, 10, w, 40, U[i], { cls: "hl", plain: true });
+    b += box(x - w / 2, 72, w, 30, [I[i]], { plain: true });
+    b += box(x - w / 2, 124, w, 40, C[i], { cls: i === 3 ? "mu" : "", plain: true });
+    b += arr(x, 50, x, 72) + arr(x, 102, x, 124);
+    if (i < 3) b += arr(x, 164, x, 196);
+  });
+  b += box(15, 196, 510, 34, ["Database manager"], { cls: "ac" });
+  b += box(15, 254, 510, 34, ["File manager"]);
+  b += arr(270, 230, 270, 254) + arr(270, 288, 270, 312);
+  b += cyl(180, 312, 400, 58, ["Disk storage", "data files + data dictionary"]);
+  b += `<path class="dg-l" d="M620,164 V341 H580" marker-end="url(#ah)"/>` + txt(626, 260, "metadata", "dg-m", "start");
+  put("d-struct", svg(710, 380, b, "DBMS, database and application system structure"));
+})();
+
+// 24. ANSI/SPARC
+(() => {
+  let b = txt(320, 14, "External level", "dg-m");
+  [["External view", "User A"], ["External view", "User B"], ["External view", "User C"]].forEach((v, i) => {
+    const x = 40 + i * 205;
+    b += box(x, 22, 150, 40, v, { cls: "hl" });
+    b += line(x + 75, 62, 320, 120);
+  });
+  b += box(170, 120, 300, 42, ["Conceptual schema", "the whole organization's data"], { cls: "ac" });
+  b += box(170, 212, 300, 42, ["Internal schema", "physical storage"], { cls: "mu" });
+  b += line(320, 162, 320, 212) + arr(320, 254, 320, 272);
+  b += cyl(260, 272, 120, 48, ["Database"]);
+  b += txt(478, 100, "logical data", "dg-a", "start") + txt(478, 116, "independence", "dg-a", "start");
+  b += txt(478, 186, "physical data", "dg-a", "start") + txt(478, 202, "independence", "dg-a", "start");
+  b += txt(20, 146, "Conceptual level", "dg-m", "start") + txt(20, 238, "Internal level", "dg-m", "start");
+  put("d-ansi", svg(640, 328, b, "ANSI SPARC three-level architecture"));
+})();
+</script>
+</body>
+</html>

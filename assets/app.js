@@ -3,6 +3,7 @@
   const PAGES = [
     ["index.html", "Home"],
     ["plan.html", "4.5-hour Plan"],
+    ["memorize.html", "Needs memorization"],
     ["normalization.html", "Normalization"],
     ["er.html", "ER Diagrams"],
     ["eer.html", "EER (Ch 13)"],
