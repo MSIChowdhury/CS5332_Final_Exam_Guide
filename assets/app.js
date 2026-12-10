@@ -2,6 +2,7 @@
 (function () {
   const PAGES = [
     ["index.html", "Home"],
+    ["plan.html", "4.5-hour Plan"],
     ["normalization.html", "Normalization"],
     ["er.html", "ER Diagrams"],
     ["eer.html", "EER (Ch 13)"],
@@ -17,12 +18,84 @@
     ["cheatsheet.html", "Cheat Sheet"],
   ];
 
+
+  // ---------- 4.5-hour study plan ----------
+  // Each block: [title, page, [[exampleId, minutes, mode], ...]].
+  // mode: "solve" = cover the answer and do it on paper first;
+  //       "read"  = open the answer, read it, recite the Memorize box;
+  //       "skim"  = read the Memorize box only.
+  // null entries are 5-minute breaks.
+  const PLAN = [
+    ["Normalization", "normalization.html", [["hosp", 18, "solve"], ["hosperd", 5, "solve"], ["checklist", 4, "read"], ["anom", 4, "read"], ["clientrental", 8, "read"], ["mincover", 2, "skim"], ["bcnf", 5, "read"], ["spi", 3, "skim"], ["4nf", 3, "read"], ["5nf", 1, "skim"], ["defs", 2, "read"]]],
+    ["ER Diagrams", "er.html", [["notation", 4, "read"], ["enroll", 7, "solve"], ["salesorder", 10, "solve"], ["hasa", 2, "read"], ["highline", 9, "solve"], ["homeoffice", 4, "read"], ["viewridge", 4, "read"], ["ch12mult", 3, "read"], ["ch12defs", 2, "skim"]]],
+    null,
+    ["EER (Ch 13)", "eer.html", [["allstaff", 2, "read"], ["defs", 3, "read"], ["staff", 3, "read"], ["dreamhome", 4, "read"]]],
+    ["Relational Algebra", "algebra.html", [["axb", 6, "solve"], ["stupay", 8, "solve"], ["fig51", 2, "read"], ["dh", 1, "skim"], ["e51", 2, "read"], ["e53", 2, "read"], ["e56", 2, "read"], ["e57", 3, "read"], ["t51", 4, "read"]]],
+    ["DA vs DBA", "dba.html", [["cmp", 5, "solve"], ["defs", 2, "read"], ["tasks", 1, "skim"]]],
+    ["SQL", "sql.html", [["data", 1, "skim"], ["q53", 3, "read"], ["q56", 3, "solve"], ["q58", 2, "read"], ["q59", 2, "read"], ["q61", 2, "read"], ["elements", 1, "skim"]]],
+    null,
+    ["Denormalization", "denorm.html", [["what", 2, "read"], ["steps", 6, "read"]]],
+    ["Web & DBMS", "web.html", [["cs", 1, "skim"], ["tier", 3, "read"], ["std", 2, "read"], ["odbc", 5, "read"], ["oledb", 2, "read"], ["ch29a", 1, "skim"], ["cgi", 2, "read"], ["jdbc", 1, "skim"], ["oracle", 1, "skim"]]],
+    ["Methodology", "methodology.html", [["lifecycle", 1, "skim"], ["factfind", 3, "read"], ["dhplan", 1, "skim"], ["phases", 2, "read"], ["steps", 3, "read"], ["step1", 1, "skim"], ["step21", 2, "read"], ["step2end", 1, "skim"]]],
+    ["OODBMS & UML", "oodbms.html", [["gen", 1, "skim"], ["def", 2, "read"], ["issues", 2, "read"], ["ood", 2, "read"], ["uml", 3, "read"]]],
+    null,
+    ["PL/SQL (Ch 8 + extra credit)", "plsql.html", [["ch8", 6, "read"], ["stu", 3, "read"], ["cookies", 1, "skim"], ["nested", 1, "skim"], ["dml", 1, "skim"], ["savepoint", 3, "read"], ["weekend", 1, "skim"], ["full", 1, "skim"], ["elsif", 2, "read"], ["nestedif", 1, "skim"]]],
+    ["Background", "background.html", [["db", 1, "skim"], ["struct", 1, "skim"], ["ansi", 1, "skim"]]],
+    ["Final review", "cheatsheet.html", [["review", 15, "read"]]],
+  ];
+  const MODES = { solve: "Solve it first", read: "Read + recite", skim: "Memorize box only" };
+  function loadDone() { try { return JSON.parse(localStorage.getItem("done") || "{}"); } catch (e) { return {}; } }
+  function setDone(key, on) {
+    const d = loadDone();
+    if (on) d[key] = 1; else delete d[key];
+    try { localStorage.setItem("done", JSON.stringify(d)); } catch (e) {}
+  }
+  function nextItem() {
+    const d = loadDone();
+    for (const b of PLAN) if (b) for (const [id] of b[2]) if (!d[b[1] + "#" + id]) return b[1] + "#" + id;
+    return null;
+  }
+  window.PLAN = { blocks: PLAN, modes: MODES, loadDone, setDone, nextItem };
+
+  // Adds "minutes · mode" and a Done checkbox to every example that is in the plan.
+  function decorateExamples() {
+    const here = location.pathname.split("/").pop() || "index.html";
+    const block = PLAN.find((b) => b && b[1] === here);
+    if (!block) return;
+    const done = loadDone();
+    for (const [id, min, mode] of block[2]) {
+      const art = document.getElementById(id);
+      if (!art || !art.matches("article.ex")) continue;
+      const hd = art.querySelector(":scope > header");
+      const key = here + "#" + id;
+      const w = document.createElement("span");
+      w.className = "planmark";
+      w.innerHTML = `<span class="tag mode-${mode}">${min} min · ${MODES[mode]}</span>` +
+        `<label class="donebox"><input type="checkbox"${done[key] ? " checked" : ""}> Done</label>`;
+      w.querySelector("input").onchange = (e) => {
+        setDone(key, e.target.checked);
+        art.classList.toggle("isdone", e.target.checked);
+        updateNext();
+      };
+      art.classList.toggle("isdone", !!done[key]);
+      hd.appendChild(w);
+    }
+  }
+  function updateNext() {
+    const a = document.getElementById("nextUp");
+    if (!a) return;
+    const n = nextItem();
+    a.href = n || "plan.html";
+    a.textContent = n ? "Next in plan ▸" : "Plan finished ✓";
+  }
+
   function buildHeader() {
     const here = location.pathname.split("/").pop() || "index.html";
     const h = document.createElement("header");
     h.className = "top";
     h.innerHTML =
       '<div class="bar"><a class="brand" href="index.html">CS 5332 Final — Worked Examples</a>' +
+      '<a id="nextUp" class="nextup" href="plan.html">Next in plan ▸</a>' +
       '<button id="openAll">Show all answers</button><button id="closeAll">Hide all (quiz)</button>' +
       '<button id="theme" title="Toggle theme">◐</button></div>' +
       '<nav class="pages">' +
@@ -128,6 +201,8 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     buildHeader();
+    decorateExamples();
+    updateNext();
     document.querySelectorAll("[data-erd]").forEach((n) => {
       const spec = window.ERDS && window.ERDS[n.getAttribute("data-erd")];
       if (spec) drawERD(n, spec);

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4.5-hour Plan — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+<style>
+.prog{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0}
+.prog .bar{height:10px;background:var(--code);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.prog .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0}
+.blk h2{border:none;margin:0 0 6px;padding:0;font-size:19px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.blk h2 .clock{font-size:13px;font-weight:650;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+.blk ul{list-style:none;margin:0;padding:0}
+.blk li{display:flex;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.blk li:first-child{border-top:none}
+.blk li a{flex:1 1 220px;text-decoration:none;color:var(--ink)}
+.blk li.d a{color:var(--muted);text-decoration:line-through}
+.blk li input{accent-color:var(--ok);width:18px;height:18px}
+.blk.alldone{border-color:var(--ok)}
+.brk{color:var(--muted);font-size:14px;margin:6px 4px}
+</style>
+</head>
+<body>
+<main>
+<h1>4.5-hour study plan</h1>
+<p class="lead">Every example on the site, in priority order, with a time budget. Follow it top to bottom: about 4 hours of study, three 5-minute breaks and a 15-minute final review, which comes to <b id="tot">4 h 30 min</b>.</p>
+
+<div class="note"><b>How each example is studied:</b>
+<span class="tag mode-solve">Solve it first</span> cover the answer and do it on paper, then check. These are the problems most likely to come back as they are.
+<span class="tag mode-read">Read + recite</span> open the answer, read it once, then say the Memorize box without looking.
+<span class="tag mode-skim">Memorize box only</span> read just the pink box and move on.<br>
+Tick <b>Done</b> here or on the example itself; the red <b>Next in plan ▸</b> button at the top of every page takes you to the next unfinished one. Ticks are saved in this browser.</div>
+
+<div class="prog"><b id="ptxt">0 of 0 done</b><div class="bar"><i id="pbar"></i></div><span id="pleft" class="lead"></span>
+<button id="reset" style="float:right;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 9px;cursor:pointer">Reset ticks</button></div>
+
+<div id="plan"><p>Loading…</p></div>
+</main>
+<footer>If you fall behind: skip the <i>Memorize box only</i> items and come back to them in the final review.</footer>
+<script>
+const fmt = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+(async () => {
+  const { blocks, modes, loadDone, setDone } = window.PLAN;
+  // Fetch each page once to show the real example titles.
+  const titles = {};
+  await Promise.all(blocks.filter((b) => b && b[1] !== "cheatsheet.html").map(async (b) => {
+    try {
+      const doc = new DOMParser().parseFromString(await (await fetch(b[1])).text(), "text/html");
+      doc.querySelectorAll("article.ex").forEach((a) => (titles[b[1] + "#" + a.id] = a.querySelector("h3").textContent));
+    } catch (e) {}
+  }));
+  titles["cheatsheet.html#review"] = "Read the whole Cheat Sheet once, top to bottom";
+
+  let t = 0, html = "";
+  for (const b of blocks) {
+    if (!b) { html += `<p class="brk">☕ ${fmt(t)}–${fmt(t + 5)} &nbsp;5-minute break</p>`; t += 5; continue; }
+    const mins = b[2].reduce((a, x) => a + x[1], 0);
+    html += `<section class="blk" data-page="${b[1]}"><h2>${b[0]}<span class="clock">${fmt(t)}–${fmt(t + mins)} · ${mins} min</span></h2><ul>`;
+    for (const [id, m, mode] of b[2]) {
+      const key = b[1] + "#" + id;
+      const href = id === "review" ? b[1] : key;
+      html += `<li data-key="${key}" data-min="${m}"><input type="checkbox" aria-label="Done">` +
+        `<a href="${href}">${titles[key] || id}</a><span class="tag mode-${mode}">${m} min · ${modes[mode]}</span></li>`;
+    }
+    html += "</ul></section>";
+    t += mins;
+  }
+  document.getElementById("tot").textContent = `${Math.floor(t / 60)} h ${t % 60} min`;
+  const root = document.getElementById("plan");
+  root.innerHTML = html;
+
+  function refresh() {
+    const d = loadDone();
+    let n = 0, done = 0, left = 0;
+    root.querySelectorAll("li").forEach((li) => {
+      const on = !!d[li.dataset.key];
+      li.querySelector("input").checked = on;
+      li.classList.toggle("d", on);
+      n++; if (on) done++; else left += +li.dataset.min;
+    });
+    root.querySelectorAll(".blk").forEach((s) => s.classList.toggle("alldone", !s.querySelector("li:not(.d)")));
+    document.getElementById("ptxt").textContent = `${done} of ${n} done`;
+    document.getElementById("pbar").style.width = (100 * done / n) + "%";
+    document.getElementById("pleft").textContent = left ? ` About ${fmt(left)} of study left (plus breaks).` : " All done. Good luck!";
+  }
+  root.addEventListener("change", (e) => { setDone(e.target.closest("li").dataset.key, e.target.checked); refresh(); });
+  document.getElementById("reset").onclick = () => {
+    if (!confirm("Clear all Done ticks?")) return;
+    try { localStorage.removeItem("done"); } catch (e) {}
+    refresh();
+  };
+  refresh();
+})();
+</script>
+</body>
+</html>
