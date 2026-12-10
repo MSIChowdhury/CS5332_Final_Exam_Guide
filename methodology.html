@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methodology — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main>
+<h1>Database Analysis and Design Methodology (Ch 10–11, 16–17)</h1>
+<p class="lead">Ch 11 = US 328–353 = <b>PDF 376–401</b>. Ch 16 = US 455–473 = <b>PDF 503–521</b>. Ch 17 = US 479–485, 506–508 = <b>PDF 527–533, 554–556</b>. Handout: <i>04A</i> p.10 (Fig 10.1).</p>
+
+<div class="toc"><b>Examples on this page</b>
+<ol>
+<li><a href="#lifecycle">Database system development lifecycle (Fig 10.1)</a></li>
+<li><a href="#factfind">Five fact-finding techniques with advantages/disadvantages</a></li>
+<li><a href="#dhplan">DreamHome: mission statement, mission objectives, user views, systems specification</a></li>
+<li><a href="#phases">Conceptual vs logical vs physical design + critical success factors</a></li>
+<li><a href="#steps">The methodology Steps 1–8</a></li>
+<li><a href="#step1">Step 1 examples (StaffClient views): entities, relationships, attributes, keys, EER, redundancy</a></li>
+<li><a href="#step21">Step 2.1: deriving relations (1:*, 1:1 three cases, weak, recursive…)</a></li>
+<li><a href="#step2end">Steps 2.6–2.7 and integrity constraints</a></li>
+</ol></div>
+
+<article class="ex" id="lifecycle">
+<header><h3>1. Database system development lifecycle</h3><span class="src">Handout 04A p.10 (Connolly Fig 10.1)</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<ol class="steps">
+<li>Database planning</li><li>System definition</li><li>Requirements collection and analysis</li>
+<li>Database design: <b>conceptual → logical → physical</b> (with DBMS selection (optional) and Application design alongside)</li>
+<li>Prototyping (optional)</li><li>Implementation</li><li>Data conversion and loading</li><li>Testing</li><li>Operational maintenance</li>
+</ol>
+<p>Stages are not strictly sequential — there are feedback loops back to earlier stages.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Planning → Definition → Requirements → Design (conceptual, logical, physical) → [DBMS selection, Application design, Prototyping] → Implementation → Conversion &amp; loading → Testing → Operational maintenance.</div>
+</article>
+
+<article class="ex" id="factfind">
+<header><h3>2. Fact-finding techniques</h3><span class="src">§11.1–11.3 — US p.328–333 / PDF p.376–381</span></header>
+<div class="label">Problem</div><p>When is fact-finding used? List the five fact-finding techniques with advantages and disadvantages.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>When:</b> throughout the lifecycle, but it is <b>crucial in the early stages</b> — database planning, system definition, requirements collection and analysis. Used less in design (becomes technical during physical design) and in operational maintenance (to decide on tuning or new requirements). Too much study too soon → "paralysis by analysis"; too little → wrong solution to the wrong problem.</p>
+<div class="scroll"><table>
+<tr><th>Technique</th><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td><b>1. Examining documentation</b></td><td>Quick insight into why the database is needed and how the current system works (memos, emails, complaints, org chart, mission statement, forms, reports, flowcharts, data dictionary, manuals).</td><td>—</td></tr>
+<tr><td><b>2. Interviewing</b> (most commonly used, normally most useful)</td><td>Interviewee responds freely; feels part of the project; interviewer can follow up interesting comments, adapt/reword questions, observe body language.</td><td>Very time-consuming and costly; success depends on interviewer's communication skills and on interviewees' willingness.</td></tr>
+<tr><td><b>3. Observing the enterprise in operation</b></td><td>Validity of facts can be checked; see exactly what is done; data on physical environment; relatively inexpensive; work measurements.</td><td>People may act differently when observed; may miss tasks of different difficulty/volume; tasks may not always be done as observed; may be impractical.</td></tr>
+<tr><td><b>4. Research</b> (journals, reference books, Internet)</td><td>Saves time if a solution exists; see how others solved it; keeps researcher up to date.</td><td>Needs access to sources; may not help if the problem isn't documented elsewhere.</td></tr>
+<tr><td><b>5. Questionnaires</b></td><td>Completed at people's convenience; inexpensive for many people; more honest (confidential); tabulated and analyzed quickly.</td><td>Low response (5–10%); returned incomplete; can't reword misread questions; can't see body language.</td></tr>
+</table></div>
+<p><b>Interview types:</b> unstructured (general objective, few specific questions — often loses focus) vs structured (specific questions). <b>Open-ended</b> question: "Why are you dissatisfied with the report on client registration?" <b>Closed-ended</b>: "Are you receiving the report on client registration on time?" (Yes/No).</p>
+<p><b>Questionnaire question types:</b> <b>free-format</b> ("What reports do you currently receive and how are they used?") — hard to tabulate; <b>fixed-format</b> (Yes/No, or Strongly agree … Strongly disagree) — easy to tabulate, no extra information.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 5 techniques: examining documentation, interviewing, observation, research, questionnaires. Interviewing = most common/useful; questionnaires = low response 5–10%.</div>
+</article>
+
+<article class="ex" id="dhplan">
+<header><h3>3. DreamHome: database planning, system definition, requirements</h3><span class="tag hi">Book worked example</span><span class="src">§11.4 — US p.334–353 / PDF p.382–401</span></header>
+<div class="label">Problem</div><p>Give the DreamHome mission statement and the kinds of mission objectives; name the user views and how they were grouped; list what a systems specification contains.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>Interview questions used for the mission statement</b> (open-ended, to the Director): "What is the purpose of your company?", "Why do you feel that you need a database?", "How do you know that a database will solve your problem?"</p>
+<p><b>Mission statement (Fig 11.8), in essence:</b> the purpose of the DreamHome database system is to maintain the data used and generated to support the property rentals business for clients and property owners, and to facilitate cooperation and sharing of information between branches.</p>
+<p><b>Mission objectives (Fig 11.9)</b> — four groups, each applied to branches, staff, properties for rent, property owners, clients, property viewings, leases, newspaper adverts:</p>
+<ul><li>To <b>maintain</b> (enter, update, delete) data on …</li><li>To <b>perform searches</b> on …</li><li>To <b>track the status</b> of property for rent, clients wishing to rent, leases</li><li>To <b>report</b> on …</li></ul>
+<p>Questions used for objectives (to Director, Manager, Supervisor, Assistant): "What is your job description?", "What kinds of tasks do you perform in a typical day?", "What kinds of data do you work with?", "What types of reports do you use?", "What types of things do you need to keep track of?", "What service does your company provide to your customers?"</p>
+<p><b>System definition:</b> define the scope/boundary (Fig 11.10) and the major <b>user views</b>: <b>Director, Manager, Supervisor, Assistant, Client</b>. A user view = requirements of a job role or business application area.</p>
+<p><b>Managing user views:</b> <b>centralized</b> approach (merge requirements into one list, one model), <b>view integration</b> (a model per view, merged later in Step 2.6), or a combination. DreamHome: <b>Branch user views</b> = Director + Manager; <b>StaffClient user views</b> = Supervisor + Assistant + Client; the two models are merged with view integration. The choice depends on complexity and the overlap between views (Table 11.7 cross-references views vs data: e.g., property for rent and client are used by all five views).</p>
+<p><b>Systems specification</b> includes: initial database size; database rate of growth; types and average number of record searches; networking and shared access requirements; performance; security; backup and recovery; legal issues. Examples: ~2000 staff at 100+ branches; ~100,000 properties; ~100,000 clients; ~4,000,000 viewings; centralized database in Glasgow; &lt;1 s single-record search off-peak, &lt;5 s at peak; password protection and per-view privileges; daily backup at 12 midnight.</p>
+<p><b>Table 11.1</b> (stage → documentation): planning → mission statement and objectives; system definition → scope, boundary, user views; requirements → users' and system requirements specifications; database design → conceptual/logical/physical design; etc.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Mission objectives = maintain / search / track / report. User views: Director, Manager (Branch views); Supervisor, Assistant, Client (StaffClient views). Centralized vs view integration.</div>
+</article>
+
+<article class="ex" id="phases">
+<header><h3>4. Conceptual, logical, physical design; critical success factors</h3><span class="src">§16.1 — US p.456–458 / PDF p.504–506</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<table>
+<tr><th>Term</th><th>Definition</th></tr>
+<tr><td>Design methodology</td><td>A structured approach that uses procedures, techniques, tools, and documentation aids to support and facilitate the process of design.</td></tr>
+<tr><td>Conceptual database design</td><td>The process of constructing a model of the data used in an enterprise, <b>independent of all physical considerations</b>.</td></tr>
+<tr><td>Logical database design</td><td>The process of constructing a model of the data used in an enterprise <b>based on a specific data model</b> (e.g., relational), but independent of a particular DBMS and other physical considerations.</td></tr>
+<tr><td>Physical database design</td><td>The process of producing a description of the implementation of the database on secondary storage: base relations, file organizations, indexes, integrity constraints and security measures. Tailored to a specific DBMS.</td></tr>
+</table>
+<p><b>Critical success factors:</b> work interactively with users; follow a structured methodology; employ a data-driven approach; incorporate structural and integrity considerations; combine conceptualization, normalization and transaction validation; use diagrams; use a Database Design Language (DBDL); build a data dictionary; be willing to repeat steps.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Conceptual = no physical considerations; Logical = specific data model, no specific DBMS; Physical = specific DBMS, storage, indexes, security.</div>
+</article>
+
+<article class="ex" id="steps">
+<header><h3>5. Methodology overview: Steps 1–8</h3><span class="tag hi">Likely list question</span><span class="src">§16.2 — US p.458–460 / PDF p.506–508</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="grid2">
+<div><b>Conceptual — Step 1 Build conceptual data model</b><ol style="list-style:none;padding-left:0">
+<li>1.1 Identify entity types</li><li>1.2 Identify relationship types</li><li>1.3 Identify and associate attributes with entity or relationship types</li><li>1.4 Determine attribute domains</li><li>1.5 Determine candidate, primary, and alternate key attributes</li><li>1.6 Consider use of enhanced modeling concepts (optional)</li><li>1.7 Check model for redundancy</li><li>1.8 Validate conceptual model against user transactions</li><li>1.9 Review conceptual data model with user</li></ol></div>
+<div><b>Logical — Step 2 Build logical data model</b><ol style="list-style:none;padding-left:0">
+<li>2.1 Derive relations for logical data model</li><li>2.2 Validate relations using normalization</li><li>2.3 Validate relations against user transactions</li><li>2.4 Check integrity constraints</li><li>2.5 Review logical data model with user</li><li>2.6 Merge logical data models into global model (optional)</li><li>2.7 Check for future growth</li></ol></div>
+<div><b>Physical — Steps 3–8</b><ol style="list-style:none;padding-left:0">
+<li>3 Translate logical model for target DBMS (3.1 base relations, 3.2 derived data, 3.3 general constraints)</li><li>4 Design file organizations and indexes (4.1 analyze transactions, 4.2 file organizations, 4.3 indexes, 4.4 disk space)</li><li>5 Design user views</li><li>6 Design security mechanisms</li><li>7 Consider the introduction of controlled redundancy</li><li>8 Monitor and tune the operational system</li></ol></div>
+</div>
+<p>Models are validated by normalization (2.2), against transactions (1.8, 2.3), and by users (1.9, 2.5). Step 2.6 is needed only with the view integration approach. Design is iterative.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Step 1 has 9 sub-steps, Step 2 has 7; Steps 3–8 are physical; Step 7 = denormalization, Step 8 = monitor and tune.</div>
+</article>
+
+<article class="ex" id="step1">
+<header><h3>6. Step 1 on the StaffClient user views</h3><span class="tag hi">Book worked example</span><span class="src">§16.3 — US p.460–473 / PDF p.508–521</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>1.1 Entities</b> — look for nouns / objects with independent existence; beware synonyms ("branch" = "office") and homonyms ("program"). StaffClient entities: <b>Staff, PropertyForRent, PrivateOwner, BusinessOwner, Client, Preference, Lease</b>. Document in the data dictionary.</p>
+<p><b>1.2 Relationships</b> — look for verbs: Staff <i>Manages</i> PropertyForRent, PrivateOwner <i>Owns</i> PropertyForRent, PropertyForRent <i>AssociatedWith</i> Lease. Only required relationships. Determine multiplicity; check for fan and chasm traps.</p>
+<p><b>1.3 Attributes</b> — simple/composite (address = street, city, postcode only if parts are needed), single/multi-valued (client telNo), derived: <b>deposit = PropertyForRent.rent × 2</b>, <b>duration = rentFinish − rentStart</b>. Relationship attributes: <b>Views</b>(viewDate, comment). If an attribute like managerName appears in PropertyForRent, it signals a missing relationship (Manages) → remove it.</p>
+<p><b>1.4 Domains</b> — e.g., staffNo = 5-char string (2 letters + 1–3 digits, 1–999); sex = "M" or "F".</p>
+<p><b>1.5 Keys</b> — choose the PK by: minimal set of attributes; least likely to change; fewest characters; smallest maximum value; easiest for users. People's names are poor keys. Preference is a <b>weak</b> entity (its key comes in Step 2.1).</p>
+<p><b>1.6 Enhanced concepts</b> — generalize PrivateOwner + BusinessOwner into <b>Owner {Mandatory, Or}</b> (common ownerNo, address, telNo); Staff → <b>Supervisor</b> subclass (optional) to model Supervises.</p>
+<p><b>1.7 Redundancy</b> — (1) re-examine 1:1 (Client = Renter? merge); (2) remove redundant relationships: <b>Client Rents PropertyForRent is redundant</b> because the same information comes via Client Holds Lease and Lease AssociatedWith PropertyForRent; (3) consider the time dimension: <b>Man FatherOf Child is NOT redundant</b> even though Man MarriedTo Woman MotherOf Child exists — children from a previous marriage, unmarried parents.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 7 StaffClient entities. Rents = redundant (go through Lease). FatherOf = not redundant (time dimension). Derived: deposit = rent × 2, duration = rentFinish − rentStart.</div>
+</article>
+
+<article class="ex" id="step21">
+<header><h3>7. Step 2.1: Derive relations from the conceptual model</h3><span class="tag hi">Likely</span><span class="src">§17.1 — US p.480–485 / PDF p.528–533</span></header>
+<div class="label">Problem</div><p>How is each structure mapped to relations? Give the parent/child rule for 1:1 relationships.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p>Relations are described with a DBDL: name, simple attributes, PK, alternate keys, FKs (and what they reference), derived attributes. The <b>parent</b> entity posts a copy of its PK into the <b>child</b> relation as the FK.</p>
+<table>
+<tr><th>Structure</th><th>Rule</th><th>DreamHome example</th></tr>
+<tr><td>(1) Strong entity</td><td>Relation with all simple attributes (composite → its parts).</td><td>Staff(<span class="pk">staffNo</span>, fName, lName, position, sex, DOB)</td></tr>
+<tr><td>(2) Weak entity</td><td>Relation with its attributes; PK is found only after posting the owner's FK.</td><td>Preference(prefType, maxRent) — no PK yet</td></tr>
+<tr><td>(3) 1:* binary</td><td>"One" side = parent, "many" side = child; post parent PK into child. Relationship attributes go with it.</td><td>Staff Registers Client → staffNo FK in Client</td></tr>
+<tr><td>(4a) 1:1, mandatory both sides</td><td><b>Combine into one relation</b>; one PK becomes PK, the other an alternate key.</td><td>Client States Preference → Client(<span class="pk">clientNo</span>, fName, lName, telNo, eMail, prefType, maxRent, staffNo); AK eMail</td></tr>
+<tr><td>(4b) 1:1, mandatory one side</td><td><b>Optional</b> side = parent; <b>mandatory</b> side = child (gets the FK).</td><td>If not every client states a preference: clientNo posted into Preference (and becomes its PK)</td></tr>
+<tr><td>(4c) 1:1, optional both sides</td><td>Arbitrary, unless more info: the entity "closer to mandatory" becomes the child.</td><td>Staff Uses Car: most cars are used by staff, few staff use cars → Car is child, staffNo into Car</td></tr>
+<tr><td>(5) 1:1 recursive</td><td>Mandatory both sides: one relation with two copies of the PK (one renamed FK). Mandatory one side: that, or a new relation with the two PK copies. Optional both sides: new relation.</td><td>—</td></tr>
+<tr><td>(6) Superclass/subclass</td><td>Superclass = parent, subclass = child; options depend on disjoint and participation constraints.</td><td>Owner / PrivateOwner, BusinessOwner</td></tr>
+<tr><td>(7) *:* binary</td><td>New relation with both PKs as FKs (together the PK) plus relationship attributes.</td><td>Client Views PropertyForRent → Viewing(clientNo, propertyNo, viewDate, comment)</td></tr>
+<tr><td>(8) Complex (ternary…)</td><td>New relation with the PKs of all participants.</td><td>Registers(Staff, Branch, Client)</td></tr>
+<tr><td>(9) Multi-valued attribute</td><td>New relation with the attribute and a copy of the owner's PK.</td><td>Branch telNo → Telephone(telNo, branchNo)</td></tr>
+</table>
+</div></details>
+<div class="memo"><b>Memorize:</b> 1:* → parent PK into child. 1:1 both mandatory → merge. 1:1 one mandatory → optional side is parent. 1:1 both optional → arbitrary. *:* / complex / multi-valued → new relation.</div>
+</article>
+
+<article class="ex" id="step2end">
+<header><h3>8. Steps 2.6–2.7 and the chapter summary</h3><span class="src">US p.506–508 / PDF p.554–556</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<ul>
+<li><b>Step 2.6.2 Validate global logical data model</b> — same as 2.2/2.3 (normalization and transactions) but only for the areas changed by merging.</li>
+<li><b>Step 2.6.3 Review global logical data model with users</b> — make sure it is a true representation of the enterprise. After 2.6 it is simply called the "logical data model".</li>
+<li><b>Step 2.7 Check for future growth</b> — can the model be extended for likely future changes with minimal impact? Changes are not made unless requested by the user.</li>
+<li>The logical data model is the source for physical design (Steps 3–8, Ch 18–19).</li>
+<li><b>Integrity constraints (Step 2.4):</b> required data, attribute domain constraints, multiplicity, entity integrity, referential integrity, general constraints.</li>
+<li><b>Local</b> logical model = one or more but not all user views; <b>global</b> = all user views.</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> 6 integrity constraint types: required data, domain, multiplicity, entity integrity, referential integrity, general.</div>
+</article>
+
+</main>
+<footer>Recreated from Connolly &amp; Begg, <i>Database Systems</i> 6e, Ch 10–11, 16–17, for personal exam study.</footer>
+</body>
+</html>

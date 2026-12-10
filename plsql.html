@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PL/SQL — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main>
+<h1>PL/SQL (Ch 8 basics + extra-credit samples)</h1>
+<p class="lead">Ch 8 = US 223–229 = <b>PDF 271–277</b> (regular exam material). Canvas files <i>400 PL SQL sample testing</i>, <i>401 PLSQL Queries executed in SQLPlus</i>, <i>402 PLSQL Samples 2</i>, <i>403 PLSQL Samples 3</i> = <span class="tag xc">extra credit</span>.</p>
+
+<div class="toc"><b>Examples on this page</b>
+<ol>
+<li><a href="#ch8">Ch 8: block structure, declarations, %TYPE/%ROWTYPE, control statements, exceptions, cursors</a></li>
+<li><a href="#stu">Student table Examples 1–7 (SELECT INTO, NO_DATA_FOUND, &amp;, &amp;&amp;, SET VERIFY OFF)</a></li>
+<li><a href="#cookies">Cookies script: variables and constants</a></li>
+<li><a href="#nested">Nested blocks, labels, scope</a></li>
+<li><a href="#dml">DML inside a PL/SQL block</a></li>
+<li><a href="#savepoint">COMMIT, ROLLBACK, SAVEPOINT (Tashi, Sonam, Norbu)</a></li>
+<li><a href="#weekend">IF-THEN: does a date fall on the weekend?</a></li>
+<li><a href="#full">IF-THEN-ELSE: is section 1 of course 25 full?</a></li>
+<li><a href="#elsif">ELSIF: letter grade</a></li>
+<li><a href="#nestedif">Nested IF and logical operators</a></li>
+</ol></div>
+
+<div class="note">SQL*Plus rules from the sample file: end each block with <code>/</code> to run it; a <code>.</code> after a block isn't accepted by recent clients; run <code>SET SERVEROUTPUT ON</code> to see DBMS_OUTPUT (if turned OFF, turn it ON again). After a block runs SQL*Plus prints <code>PL/SQL procedure successfully completed.</code></div>
+
+<!-- CH8 -->
+<article class="ex" id="ch8">
+<header><h3>1. Ch 8: the SQL programming language and PL/SQL basics</h3><span class="tag hi">Regular exam pages</span><span class="src">§8.1 — US p.223–229 / PDF p.271–277</span></header>
+<div class="label">Problem</div><p>Why was SQL extended with programming constructs? Describe a PL/SQL block, declarations, assignments, control statements, exceptions, and cursors.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>Impedance mismatch</b> (embedding SQL in a 3GL such as C): SQL is <b>declarative</b> and handles sets of rows, while C is <b>procedural</b>, one row at a time; and the two use different data models/types (SQL has Date, Interval) — conversion costs up to ~30% of programming effort, and the program can't be type-checked as a whole. Solution: SQL became a full language — <b>SQL/PSM</b> (Persistent Stored Modules); Oracle's version is <b>PL/SQL</b> (Procedural Language/SQL). PL/SQL is <b>block-structured</b>; basic units: procedures, functions, anonymous blocks.</p>
+<pre>[DECLARE      -- optional: variables, constants, cursors, user exceptions
+   …]
+BEGIN         -- mandatory: executable statements
+   …
+[EXCEPTION    -- optional: exception handlers
+   …]
+END;</pre>
+<p><b>Declarations:</b></p>
+<pre>vStaffNo        VARCHAR2(5);
+vRent           NUMBER(6,2) NOT NULL := 600;   -- NOT NULL needs an initial value
+MAX_PROPERTIES  CONSTANT NUMBER := 100;
+vStaffNo        Staff.staffNo%TYPE;            -- same type as a column
+vStaffNo1       vStaffNo%TYPE;                 -- same type as another variable
+vStaffRec       Staff%ROWTYPE;                 -- a whole row
+-- %TYPE and %ROWTYPE are not standard SQL</pre>
+<p><b>Assignments:</b> <code>vStaffNo := 'SG14';</code> or via SELECT/FETCH: <code>SELECT COUNT(*) INTO x FROM PropertyForRent WHERE staffNo = vStaffNo;</code> (standard SQL uses <code>SET vStaffNo = 'SG14'</code>).</p>
+<p><b>Control statements:</b></p>
+<pre>IF (position = 'Manager') THEN salary := salary*1.05;
+ELSE salary := salary*1.03;
+END IF;                        -- standard SQL: ELSEIF, PL/SQL: ELSIF
+
+CASE lowercase(x)
+  WHEN 'a' THEN x := 1;
+  WHEN 'b' THEN x := 2; y := 0;
+  WHEN 'default' THEN x := 3;
+END CASE;
+
+x := 1;
+myLoop:
+LOOP
+  x := x + 1;
+  IF (x > 3) THEN EXIT myLoop; -- exit loop immediately   (standard: LEAVE)
+END LOOP myLoop;
+-- control resumes here: x = 4
+y := 2;
+
+WHILE (condition) LOOP … END LOOP;        -- standard SQL: WHILE … DO … END WHILE
+FOR iStaff IN 1 .. numberOfStaff LOOP … END LOOP;
+-- standard SQL also has REPEAT … UNTIL … END REPEAT (PL/SQL has no REPEAT)</pre>
+<p><b>Exceptions:</b> an identifier raised during execution that terminates the block's main body. Raised automatically by Oracle (e.g., <b>NO_DATA_FOUND</b> when a SELECT returns no rows) or explicitly with <b>RAISE</b>. User-defined exceptions are declared in the declaration part; handlers are at the end of the block. <b>DBMS_OUTPUT.PUT_LINE</b> writes to a buffer in the SGA, displayed with <code>SET SERVEROUTPUT ON</code>.</p>
+<p><b>SQL/PSM condition handling:</b> <code>DECLARE {CONTINUE | EXIT | UNDO} HANDLER FOR SQLSTATE … handlerAction;</code> CONTINUE = run action then return to the statement; EXIT = run action then leave the compound statement; UNDO = roll back changes in the compound statement, run action, return. <code>SIGNAL</code>/<code>RESIGNAL</code> raise conditions.</p>
+<p><b>Cursors:</b> a SELECT INTO works only for exactly one row. For 0, 1 or many rows use a cursor — a pointer to one row of the query result at a time; it must be <b>declared and opened</b> before use and <b>closed</b> afterwards.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Block = DECLARE (opt) / BEGIN (required) / EXCEPTION (opt) / END. %TYPE = column type, %ROWTYPE = row type. NO_DATA_FOUND = SELECT INTO found nothing. Cursor = declare, open, fetch, close.</div>
+</article>
+
+<!-- STUDENT EXAMPLES -->
+<article class="ex" id="stu">
+<header><h3>2. Student table Examples 1–7</h3><span class="tag xc">Extra credit</span><span class="src">Files 400 (.rtf) and 401 (.docx)</span></header>
+<pre>CREATE TABLE student (student_id varchar(10), first_name varchar(30), last_name varchar(30));
+INSERT ALL
+ INTO student VALUES (123, 'Mike', 'Johnson')
+ INTO student VALUES (234, 'Tina', 'Li')
+ INTO student VALUES (345, 'John', 'Samuel')
+ INTO student VALUES (456, 'Emma', 'Jordan')
+ INTO student VALUES (567, 'Kai',  'Lee')
+SELECT * FROM dual;</pre>
+<div class="label">Problem</div><p>What does each block print?</p>
+<pre>-- Example 1
+DECLARE
+  v_first_name VARCHAR2(35);
+  v_last_name  VARCHAR2(35);
+  v_counter    NUMBER := 0;
+BEGIN
+  SELECT first_name, last_name INTO v_first_name, v_last_name
+  FROM student WHERE student_id = 123;
+  DBMS_OUTPUT.PUT_LINE ('Student name: ' || v_first_name || ' ' || v_last_name);
+END;
+/</pre>
+<details class="ans"><summary>Answer Ex 1</summary><div class="body"><pre class="out">Student name: Mike Johnson
+PL/SQL procedure successfully completed.</pre></div></details>
+<p><b>Example 2</b> — same block with <code>student_id = 789</code> and a handler <code>EXCEPTION WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE ('There is no student with ' || 'student id 789');</code></p>
+<details class="ans"><summary>Answer Ex 2</summary><div class="body"><pre class="out">There is no student with student id 789</pre><p>789 doesn't exist → SELECT INTO raises NO_DATA_FOUND → control jumps to the handler. The PUT_LINE in the body never runs.</p></div></details>
+<p><b>Example 3</b> — id 123 with the same kind of handler. <b>Example 4</b> — id 456.</p>
+<details class="ans"><summary>Answer Ex 3 and 4</summary><div class="body"><pre class="out">Student name: Mike Johnson      (Ex 3)
+Student name: Emma Jordan       (Ex 4)</pre><p>The row exists, so no exception is raised and the handler is skipped.</p></div></details>
+<p><b>Example 5</b> — <code>v_student_id NUMBER := &amp;sv_student_id;</code> then <code>WHERE student_id = v_student_id</code>; handler prints 'There is no student'.</p>
+<details class="ans"><summary>Answer Ex 5</summary><div class="body"><pre class="out">Enter value for sv_student_id: 234
+old   2:     v_student_id NUMBER := &amp;sv_student_id;
+new   2:     v_student_id NUMBER := 234;
+Student name: Tina Li</pre><p>An id that isn't in the table (e.g., 999) prints <code>There is no student</code>. <code>&amp;name</code> is a <b>substitution variable</b>: SQL*Plus prompts for it and replaces the text before the block runs; the old/new lines show the substitution.</p></div></details>
+<pre>-- Example 6 (6.1)
+BEGIN
+  DBMS_OUTPUT.PUT_LINE ('Today is ' || '&amp;sv_day');
+  DBMS_OUTPUT.PUT_LINE ('Tomorrow will be ' || '&amp;sv_day');
+END;
+/
+-- Example 6.2: same block preceded by  SET VERIFY OFF;
+-- Example 7:   first line uses '&amp;&amp;sv_day', second uses '&amp;sv_day'</pre>
+<details class="ans"><summary>Answer Ex 6, 6.2, 7</summary><div class="body">
+<p><b>Ex 6:</b> single <code>&amp;</code> → SQL*Plus prompts <b>twice</b> (once per occurrence), and shows old/new lines:</p>
+<pre class="out">Enter value for sv_day: Monday
+old   2:   DBMS_OUTPUT.PUT_LINE ('Today is ' || '&amp;sv_day');
+new   2:   DBMS_OUTPUT.PUT_LINE ('Today is ' || 'Monday');
+Enter value for sv_day: Tuesday
+old   3:   DBMS_OUTPUT.PUT_LINE ('Tomorrow will be ' || '&amp;sv_day');
+new   3:   DBMS_OUTPUT.PUT_LINE ('Tomorrow will be ' || 'Tuesday');
+Today is Monday
+Tomorrow will be Tuesday</pre>
+<p><b>Ex 6.2:</b> <code>SET VERIFY OFF</code> hides the old/new lines; still two prompts.</p>
+<p><b>Ex 7:</b> <code>&amp;&amp;sv_day</code> prompts <b>once</b> and <b>defines</b> the variable, so the later <code>&amp;sv_day</code> reuses it without prompting:</p>
+<pre class="out">Enter value for sv_day: Monday
+Today is Monday
+Tomorrow will be Monday</pre>
+<p>(The value stays defined for the rest of the session until <code>UNDEFINE sv_day</code>.)</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Missing row → NO_DATA_FOUND → handler output only. &amp; = prompt every time; &amp;&amp; = prompt once and reuse. SET VERIFY OFF = no old/new lines. Need SET SERVEROUTPUT ON and "/".</div>
+</article>
+
+<!-- COOKIES -->
+<article class="ex" id="cookies">
+<header><h3>3. Cookies script: variables and constants (ch03_3a)</h3><span class="tag xc">Extra credit</span><span class="src">File 402 p.1 (Lab 3.1, p.53)</span></header>
+<pre>SET SERVEROUTPUT ON
+DECLARE
+  v_cookies_amt NUMBER := 2;
+  v_calories_per_cookie CONSTANT NUMBER := 300;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('I ate ' || v_cookies_amt || ' cookies with ' ||
+     v_cookies_amt * v_calories_per_cookie || ' calories.');
+  v_cookies_amt := 3;
+  DBMS_OUTPUT.PUT_LINE('I really ate ' || v_cookies_amt || ' cookies with ' ||
+     v_cookies_amt * v_calories_per_cookie || ' calories.');
+  v_cookies_amt := v_cookies_amt + 5;
+  DBMS_OUTPUT.PUT_LINE('The truth is, I actually ate ' || v_cookies_amt ||
+     ' cookies with ' || v_cookies_amt * v_calories_per_cookie || ' calories.');
+END;</pre>
+<details class="ans"><summary>Answer</summary><div class="body">
+<pre class="out">I ate 2 cookies with 600 calories.
+I really ate 3 cookies with 900 calories.
+The truth is, I actually ate 8 cookies with 2400 calories.
+PL/SQL procedure successfully completed.</pre>
+<p>v_cookies_amt: 2 → 3 → 3 + 5 = 8. v_calories_per_cookie is a <b>constant</b> (300) for the whole block — assigning to it would be an error.</p>
+<p><b>Second example</b> (declares v_lname VARCHAR2(30), v_regdate DATE, v_pctincr CONSTANT NUMBER(4,2) := 1.50, v_counter NUMBER := 0, v_new_cost course.cost%TYPE, v_YorN BOOLEAN := TRUE, then prints v_counter and v_new_cost): prints <code>0</code> and then an <b>empty line</b>, because v_new_cost was never initialized → NULL.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 600 / 900 / 2400 calories (2, 3, 8 cookies). Uninitialized variable = NULL (prints nothing).</div>
+</article>
+
+<!-- NESTED -->
+<article class="ex" id="nested">
+<header><h3>4. Labels, nested blocks and scope (ch03_4a, ch03_4b)</h3><span class="tag xc">Extra credit</span><span class="src">File 402 p.2 (Lab 3.1, p.55)</span></header>
+<pre>SET SERVEROUTPUT ON
+&lt;&lt; outer_block &gt;&gt;
+DECLARE
+  v_test NUMBER := 123;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE ('Outer Block, v_test: ' || v_test);
+  &lt;&lt; inner_block &gt;&gt;
+  DECLARE
+    v_test NUMBER := 456;
+  BEGIN
+    DBMS_OUTPUT.PUT_LINE ('Inner Block, v_test: ' || v_test);
+    DBMS_OUTPUT.PUT_LINE ('Inner Block, outer_block.v_test: ' || outer_block.v_test);
+  END inner_block;
+END outer_block;</pre>
+<details class="ans"><summary>Answer</summary><div class="body">
+<pre class="out">Outer Block, v_test: 123
+Inner Block, v_test: 456
+Inner Block, outer_block.v_test: 123</pre>
+<p>Inside the inner block the local v_test (456) hides the outer one; the label lets you reach the outer one: <code>outer_block.v_test</code>. <b>Scope</b> = from declaration to the END of its block; <b>visibility</b> = where it can be used without qualification. A label <code>&lt;&lt;name&gt;&gt;</code> goes before the first line (DECLARE or BEGIN) and may be repeated after END. ch03_4a prints <code>The procedure find_stu_num has been executed.</code></p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 123 / 456 / 123.</div>
+</article>
+
+<!-- DML -->
+<article class="ex" id="dml">
+<header><h3>5. DML in PL/SQL (Lab 4.1)</h3><span class="tag xc">Extra credit</span><span class="src">File 402 pp.3–4 (pp.72, 75)</span></header>
+<details class="ans"><summary>Examples with explanation</summary><div class="body">
+<pre>-- ch04_2a: UPDATE using a variable
+DECLARE
+  v_city zipcode.city%TYPE;
+BEGIN
+  SELECT 'COLUMBUS' INTO v_city FROM dual;
+  UPDATE zipcode SET city = v_city WHERE ZIP = 43224;
+END;
+
+-- ch04_3a: INSERT using values selected into variables
+DECLARE
+  v_zip  zipcode.zip%TYPE;
+  v_user zipcode.created_by%TYPE;
+  v_date zipcode.created_date%TYPE;
+BEGIN
+  SELECT 43438, USER, SYSDATE INTO v_zip, v_user, v_date FROM dual;
+  INSERT INTO zipcode (ZIP, CREATED_BY, CREATED_DATE, MODIFIED_BY, MODIFIED_DATE)
+  VALUES (v_zip, v_user, v_date, v_user, v_date);
+END;
+
+-- ch04_4a: insert a new student with the next id
+DECLARE
+  v_max_id number;
+BEGIN
+  SELECT MAX(student_id) INTO v_max_id FROM student;
+  INSERT into student (student_id, last_name, zip, created_by, created_date,
+                       modified_by, modified_date, registration_date)
+  VALUES (v_max_id + 1, 'Rosenzweig', 11238, 'BROSENZ', '01-JAN-99',
+          'BROSENZ', '01-JAN-99', '01-JAN-99');
+END;</pre>
+<p>Key points: a SELECT … INTO that returns <b>no rows or too many rows</b> raises an exception (NO_DATA_FOUND / TOO_MANY_ROWS). New id = MAX + 1. zip is a <b>foreign key</b> to ZIPCODE, so the zip must exist there. Variable declared but printed before the SELECT INTO is NULL.</p>
+</div></details>
+</article>
+
+<!-- SAVEPOINT -->
+<article class="ex" id="savepoint">
+<header><h3>6. COMMIT, ROLLBACK and SAVEPOINT (ch04_7a)</h3><span class="tag xc">Extra credit — likely</span><span class="src">File 402 pp.5–7 (Lab 4.2, pp.82–85)</span></header>
+<pre>BEGIN
+  INSERT INTO student (student_id, Last_name, zip, registration_date, created_by,
+                       created_date, modified_by, modified_date)
+  VALUES (student_id_seq.nextval, 'Tashi', 10015, '01-JAN-99', 'STUDENTA', '01-JAN-99', 'STUDENTA', '01-JAN-99');
+  SAVEPOINT A;
+  INSERT INTO student (…) VALUES (student_id_seq.nextval, 'Sonam', 10015, …'STUDENTB'…);
+  SAVEPOINT B;
+  INSERT INTO student (…) VALUES (student_id_seq.nextval, 'Norbu', 10015, …'STUDENTB'…);
+  SAVEPOINT C;
+  ROLLBACK TO B;
+END;</pre>
+<div class="label">Problem</div><p>(a,b) <code>SELECT * FROM student WHERE last_name = 'Norbu';</code> — what do you see? (c) Then issue <code>ROLLBACK to SAVEPOINT A;</code> — what happens? (d,e) <code>SELECT last_name FROM student WHERE last_name = 'Tashi';</code></p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p>(a,b) <b>no rows selected</b> — ROLLBACK TO B undid the Norbu insert (done after savepoint B).</p>
+<p>(c) The Sonam insert (after savepoint A) is undone too. Only Tashi remains.</p>
+<pre class="out">LAST_NAME
+-------------------------
+Tashi</pre>
+<p>Rolling back to a savepoint: work done since the savepoint is undone; the savepoint stays active until a full COMMIT or ROLLBACK; locks acquired since the savepoint are released; the transaction is <b>not finished</b> (statements still pending).</p>
+<p><b>A block can contain many transactions:</b></p>
+<pre>DECLARE
+  v_Counter NUMBER;
+BEGIN
+  v_counter := 0;
+  FOR i IN 1..100 LOOP
+    v_counter := v_counter + 1;
+    IF v_counter = 10 THEN
+      COMMIT;
+      v_counter := 0;
+    END IF;
+  END LOOP;
+END;</pre>
+<p>COMMIT every 10 iterations → <b>10 transactions</b> in one block. A block starting does not mean a transaction starts, and vice versa.</p>
+<p>Self-review: "User A can ROLLBACK User B's insert statement" → <b>False</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> ROLLBACK TO B → Norbu gone. ROLLBACK TO A → Sonam gone. Only Tashi remains. 100 loops / COMMIT every 10 = 10 transactions.</div>
+</article>
+
+<!-- WEEKEND -->
+<article class="ex" id="weekend">
+<header><h3>7. IF-THEN: does the date fall on the weekend? (ch05_1a)</h3><span class="tag xc">Extra credit</span><span class="src">File 403 pp.1–2 (Lab 5.1, pp.95–96)</span></header>
+<pre>SET SERVEROUTPUT ON
+DECLARE
+  v_date DATE := TO_DATE('&amp;sv_user_date', 'DD-MON-YYYY');
+  v_day  VARCHAR2(15);
+BEGIN
+  v_day := RTRIM(TO_CHAR(v_date, 'DAY'));
+  IF v_day IN ('SATURDAY', 'SUNDAY') THEN
+    DBMS_OUTPUT.PUT_LINE (v_date||' falls on weekend');
+  END IF;
+  --- control resumes here
+  DBMS_OUTPUT.PUT_LINE ('Done...');
+END;</pre>
+<div class="label">Problem</div><p>Run with '09-JAN-2002' and '13-JAN-2002'. (c) Remove RTRIM and run '13-JAN-2002'. (d) Use LIKE instead of IN. (e) Use IF-THEN-ELSE.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p>(a,b) 09-JAN-2002 is a <b>Wednesday</b> → only <code>Done...</code>. 13-JAN-2002 is a <b>Sunday</b> →</p>
+<pre class="out">13-JAN-02 falls on weekend
+Done...</pre>
+<p>(the date prints in the default DD-MON-RR format.)</p>
+<p>(c) Without RTRIM, <code>TO_CHAR(v_date,'DAY')</code> is <b>blank-padded to 9 characters</b> ('SUNDAY&nbsp;&nbsp;&nbsp;'), which doesn't equal 'SUNDAY' → only <code>Done...</code> even for a Sunday.</p>
+<p>(d) <code>IF v_day LIKE 'S%' THEN</code> — only SATURDAY and SUNDAY start with S.</p>
+<p>(e)</p>
+<pre>IF v_day IN ('SATURDAY', 'SUNDAY') THEN
+  DBMS_OUTPUT.PUT_LINE (v_date||' falls on weekend');
+ELSE
+  DBMS_OUTPUT.PUT_LINE (v_date||' does not fall on the weekend');
+END IF;</pre>
+</div></details>
+<div class="memo"><b>Memorize:</b> 'DAY' format is padded → RTRIM is required. Weekend test: IN ('SATURDAY','SUNDAY') or LIKE 'S%'.</div>
+</article>
+
+<!-- FULL -->
+<article class="ex" id="full">
+<header><h3>8. IF-THEN-ELSE: is section 1 of course 25 full? (ch05_2a)</h3><span class="tag xc">Extra credit</span><span class="src">File 403 pp.2–3 (Lab 5.1, pp.96–97)</span></header>
+<pre>DECLARE
+  v_total NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO v_total
+  FROM enrollment e JOIN section s USING (section_id)
+  WHERE s.course_no = 25 AND s.section_no = 1;
+  -- check if section 1 of course 25 is full
+  IF v_total &gt;= 15 THEN
+    DBMS_OUTPUT.PUT_LINE ('Section 1 of course 25 is full');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE ('Section 1 of course 25 is not full');
+  END IF;
+END;</pre>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p>15 students enrolled → <code>Section 1 of course 25 is full</code>. 3 students → <code>Section 1 of course 25 is not full</code>.</p>
+<p>The SELECT INTO uses an <b>equijoin</b> (ANSI 1999 <code>JOIN … USING (section_id)</code>): ENROLLMENT.SECTION_ID is a FK referencing SECTION.SECTION_ID (PK). Older Oracle syntax: <code>FROM enrollment e, section s WHERE e.section_id = s.section_id AND s.course_no = 25 AND s.section_no = 1;</code></p>
+</div></details>
+</article>
+
+<!-- ELSIF -->
+<article class="ex" id="elsif">
+<header><h3>9. ELSIF: letter grade (ch05_3a)</h3><span class="tag xc">Extra credit</span><span class="src">File 403 pp.4–6 (Lab 5.2, pp.109–113)</span></header>
+<pre>DECLARE
+  v_student_id    NUMBER := 102;
+  v_section_id    NUMBER := 89;
+  v_final_grade   NUMBER;
+  v_letter_grade  CHAR(1);
+BEGIN
+  SELECT final_grade INTO v_final_grade
+  FROM enrollment
+  WHERE student_id = v_student_id AND section_id = v_section_id;
+  IF v_final_grade BETWEEN 90 AND 100 THEN v_letter_grade := 'A';
+  ELSIF v_final_grade BETWEEN 80 AND 89 THEN v_letter_grade := 'B';
+  ELSIF v_final_grade BETWEEN 70 AND 79 THEN v_letter_grade := 'C';
+  ELSIF v_final_grade BETWEEN 60 AND 69 THEN v_letter_grade := 'D';
+  ELSE v_letter_grade := 'F';
+  END IF;
+  -- control resumes here
+  DBMS_OUTPUT.PUT_LINE ('Letter grade is: '|| v_letter_grade);
+END;</pre>
+<div class="label">Problem</div><p>(a) Output if final grade = 85, NULL, &gt; 100? (b) Print 'v_final_grade is null' when NULL. (c) Let the user supply student and section id. (d) Remove the upper limit.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p>(a) 85 → <code>Letter grade is: B</code>. NULL → <code>Letter grade is: F</code> (every comparison with NULL is not TRUE, so ELSE runs). &gt;100 → <code>Letter grade is: F</code> (no BETWEEN matches).</p>
+<p>(b) Add a first test:</p>
+<pre>IF v_final_grade IS NULL THEN
+  DBMS_OUTPUT.PUT_LINE('v_final_grade is null');
+ELSIF v_final_grade BETWEEN 90 AND 100 THEN …</pre>
+<p>Then for NULL the output is <code>v_final_grade is null</code> followed by <code>Letter grade is:</code> with nothing after it (no letter assigned).</p>
+<p>(c) <code>v_student_id NUMBER := &amp;sv_student_id;</code> and <code>v_section_id NUMBER := &amp;sv_section_id;</code></p>
+<p>(d) Use <code>&gt;=</code> in order from high to low:</p>
+<pre>IF v_final_grade &gt;= 90 THEN v_letter_grade := 'A';
+ELSIF v_final_grade &gt;= 80 THEN v_letter_grade := 'B';
+ELSIF v_final_grade &gt;= 70 THEN v_letter_grade := 'C';
+ELSIF v_final_grade &gt;= 60 THEN v_letter_grade := 'D';
+ELSE v_letter_grade := 'F';
+END IF;</pre>
+<p>ELSIF stops at the <b>first</b> true condition, so the order matters. <code>IF x = y THEN v_text := 'YES'; ELSE v_text := 'NO'; END IF;</code> on one line is equivalent to the formatted version — formatting is only for readability.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 85 → B; NULL → F; &gt;100 → F. ELSIF = first true branch wins.</div>
+</article>
+
+<!-- NESTED IF -->
+<article class="ex" id="nestedif">
+<header><h3>10. Nested IF and logical operators (Lab 5.3)</h3><span class="tag xc">Extra credit</span><span class="src">File 403 pp.7–8 (pp.117–118)</span></header>
+<div class="label">Problem 1</div><p>Outer IF tests <code>v_num1 &gt; v_num2</code>; its ELSE part prints 'ELSE part of the outer IF', computes <code>v_total := v_num1 + v_num2</code>, and contains an inner IF <code>v_total &lt; 0</code> that prints 'Inner IF' and makes v_total positive; finally v_total is printed. Inputs: v_num1 = −4, v_num2 = 3.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<pre class="out">Enter value for sv_num1: -4
+old   2:   v_num1 NUMBER := &amp;sv_num1;
+new   2:   v_num1 NUMBER := -4;
+Enter value for sv_num2: 3
+old   3:   v_num2 NUMBER := &amp;sv_num2;
+new   3:   v_num2 NUMBER := 3;
+ELSE part of the outer IF
+Inner IF
+v_total = 1
+PL/SQL procedure successfully completed.</pre>
+<p>−4 &gt; 3 is false → outer ELSE: v_total = −4 + 3 = −1; −1 &lt; 0 → "Inner IF"; v_total is recalculated to 1.</p>
+</div></details>
+<div class="label">Problem 2</div>
+<pre>DECLARE
+  v_letter CHAR(1) := '&amp;sv_letter';
+BEGIN
+  IF (v_letter &gt;= 'A' AND v_letter &lt;= 'Z') OR
+     (v_letter &gt;= 'a' AND v_letter &lt;= 'z')
+  THEN
+    DBMS_OUTPUT.PUT_LINE ('This is a letter');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE ('This is not a letter');
+    IF v_letter BETWEEN '0' and '9' THEN
+      DBMS_OUTPUT.PUT_LINE ('This is a number');
+    ELSE
+      DBMS_OUTPUT.PUT_LINE ('This is not a number');
+    END IF;
+  END IF;
+END;</pre>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p>Input <code>?</code> →</p>
+<pre class="out">This is not a letter
+This is not a number</pre>
+<p>Input <code>A</code> or <code>k</code> → <code>This is a letter</code>. Input <code>5</code> → <code>This is not a letter</code>, <code>This is a number</code>. The parentheses are only for readability: <b>AND has higher precedence than OR</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> −4, 3 → "ELSE part of the outer IF", "Inner IF", "v_total = 1". '?' → not a letter, not a number. AND before OR.</div>
+</article>
+
+</main>
+<footer>Recreated from Connolly &amp; Begg Ch 8 and the course's PL/SQL sample files (Oracle PL/SQL by Example labs) for personal exam study.</footer>
+</body>
+</html>

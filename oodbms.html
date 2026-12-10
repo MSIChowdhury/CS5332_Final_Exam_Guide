@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OODBMS &amp; UML — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main>
+<h1>Object-Oriented DBMSs and UML (Ch 27)</h1>
+<p class="lead">Guide: US 895–899, 918–922, 931–943 = <b>PDF 943–947, 966–970, 979–991</b>.</p>
+
+<article class="ex" id="gen">
+<header><h3>1. Generations of DBMSs (§27.1)</h3><span class="src">US p.895–896 / PDF p.943–944</span></header>
+<div class="label">Problem</div><p>Describe the three generations of DBMSs and the problems of the first generation.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<table>
+<tr><th>Generation</th><th>Models</th><th>Notes</th></tr>
+<tr><td>1st</td><td><b>Hierarchical</b> (IBM IMS, for the Apollo program) and <b>Network</b></td><td>Problems: complex programs even for simple queries (navigational, record-oriented access); minimal data independence; no widely accepted theoretical foundation.</td></tr>
+<tr><td>2nd</td><td><b>Relational</b> (Codd, 1970)</td><td>Fixed the lack of data independence; commercial products late 1970s–early 1980s. Weakness: limited modeling capabilities.</td></tr>
+<tr><td>3rd</td><td><b>Object-Oriented</b> (OODM) and <b>Object-Relational</b> (ORDM, earlier called Extended Relational, ERDM)</td><td>For complex applications. Debate: OO proponents vs relational supporters.</td></tr>
+</table>
+<p>Semantic data models: Chen's ER model (1976), Codd's RM/T (1979) and RM/V2 (1990), the Semantic Data Model, the Functional Data Model, the Semantic Association Model. Today relational/object-relational dominate; OODBMSs have a niche and would need a declarative, SQL-compatible query language to become dominant.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 1st = hierarchical + network; 2nd = relational; 3rd = OODBMS + ORDBMS.</div>
+</article>
+
+<article class="ex" id="def">
+<header><h3>2. Definitions of OODM, OODB, OODBMS (§27.2)</h3><span class="src">US p.897–899 / PDF p.945–947</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<ul>
+<li><b>OODM</b> — a (logical) data model that captures the semantics of objects supported in object-oriented programming.</li>
+<li><b>OODB</b> — a persistent and sharable collection of objects defined by an OODM.</li>
+<li><b>OODBMS</b> — the manager of an OODB. (Kim, 1991)</li>
+</ul>
+<p><b>Zdonik and Maier threshold model</b> — an OODBMS must at minimum: (1) provide database functionality; (2) support object identity; (3) provide encapsulation; (4) support objects with complex state. Inheritance is useful but not essential.</p>
+<p><b>Khoshafian and Abnous:</b> object-orientation = abstract data types + inheritance + object identity; OODBMS = object-orientation + database capabilities.</p>
+<p><b>Parsaye et al.:</b> high-level query language with optimization; persistence, atomic transactions, concurrency and recovery; complex object storage, indexes and access methods; OODBMS = OO system + those three.</p>
+<p>Commercial OODBMSs: GemStone/S, Objectivity/DB, ObjectStore, Versant. The ODMG object model is the standard.</p>
+<p><b>Functional Data Model (FDM):</b> simplest semantic model; any retrieval = evaluating a function. Primitives: <b>entities</b> and <b>functional relationships</b>. Entity types are zero-argument functions returning ENTITY (<code>Staff() → ENTITY</code>); attributes are functions to printable types (<code>staffNo(Staff) → STRING</code>); relationships are functions too (<code>Manages(Staff) ↠ PropertyForRent</code>, <code>ManagedBy(PropertyForRent) ↠ Staff INVERSE OF Manages</code>; double arrow = one-to-many). No distinction between attributes and relationships. Shares object identity, inheritance, overloading, navigational access with OO.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Threshold model = DB functionality + object identity + encapsulation + complex state.</div>
+</article>
+
+<article class="ex" id="issues">
+<header><h3>3. Schema evolution and architecture (§27.4.3–27.4.4)</h3><span class="src">US p.918–922 / PDF p.966–970</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>Versions</b> (end of 27.4.2, Itasca): <i>working</i> versions — stable, can't be updated, can be deleted by creator, in a private workspace; <i>released</i> versions — stable, can't be updated or deleted, in a public database.</p>
+<p><b>Schema changes:</b> (1) class definition (modify attributes, methods); (2) inheritance hierarchy (make S a superclass of C, remove S, reorder superclasses); (3) set of classes (create, delete, rename). Changes must keep the schema consistent → <b>schema invariants</b> (Itasca, GemStone). Rule groups:</p>
+<ol>
+<li>Resolving conflicts: 1.1 subclass definition takes precedence over superclass; 1.2 same name, different origin → inherit from the <b>first</b> superclass (SalesStaffClient gets telNo from SalesStaff); 1.3 same name, same origin → inherited once (name, DOB from Person).</li>
+<li>Propagation: 2.1 changes are inherited by subclasses except where redefined (delete getAge from Person → all subclasses); 2.2 propagated only where no name conflict; 2.3 domain changed only by generalization.</li>
+<li>Inheritance relationships and classes: 3.1 a new superclass goes last in the list; 3.2 removing a single superclass makes C a direct subclass of its superclasses (delete Staff → Manager, SalesStaff under Person); 3.3 a class with no superclass becomes a subclass of OBJECT; 3.4 deleting a class applies 3.2 to all its subclasses; OBJECT can't be deleted.</li>
+<li>Composite objects.</li>
+</ol>
+<p><b>Client–server architectures</b> (Fig 27.12):</p>
+<ul><li><b>Object server</b> — processing distributed; server manages storage, locks, commits, logging/recovery, security, query optimization, stored procedures; client does transaction management and the language interface. Best for cooperative, object-to-object processing.</li>
+<li><b>Page server</b> — most processing on the <b>client</b>; server only supplies pages from secondary storage.</li>
+<li><b>Database server</b> — most processing on the <b>server</b>; client passes requests and results (the RDBMS approach).</li></ul>
+<p><b>Storing methods:</b> in external files (like function libraries) or <b>in the database</b> (bound at runtime) — benefits: eliminates redundant code; simplifies modifications (change in one place).</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Object server / page server (client does the work) / database server (server does the work).</div>
+</article>
+
+<article class="ex" id="ood">
+<header><h3>4. Object-oriented database design (§27.7)</h3><span class="tag hi">Likely</span><span class="src">US p.931–936 / PDF p.979–984</span></header>
+<div class="label">Problem</div><p>Compare OODM with conceptual data modeling. How are relationships and referential integrity handled? What kinds of methods are there?</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="scroll"><table><caption>Table 27.6 OODM vs CDM</caption>
+<tr><th>OODM</th><th>CDM</th><th>Difference</th></tr>
+<tr><td>Object</td><td>Entity</td><td>Object includes behavior</td></tr>
+<tr><td>Attribute</td><td>Attribute</td><td>None</td></tr>
+<tr><td>Association</td><td>Relationship</td><td>Same, but inheritance in OODM includes state <b>and</b> behavior</td></tr>
+<tr><td>Message</td><td>—</td><td>No corresponding concept in CDM</td></tr>
+<tr><td>Class</td><td>Entity type / Supertype</td><td>None</td></tr>
+<tr><td>Instance</td><td>Entity</td><td>None</td></tr>
+<tr><td>Encapsulation</td><td>—</td><td>No corresponding concept in CDM</td></tr>
+</table></div>
+<p>Main difference: objects encapsulate <b>state and behavior</b>; CDM captures only state. Removing *:* and recursive relationships (done for relational) is unnecessary in OO. Normalization still matters — in OO terms 2NF/3NF means <b>"every attribute in an object is dependent on the object identity"</b>.</p>
+<p><b>Relationships via reference attributes (OIDs):</b></p>
+<ul><li><b>1:1</b> (Manager–Branch): reference attribute in A and, for integrity, in B.</li>
+<li><b>1:*</b> (Branch–SalesStaff, SalesStaff–PropertyForRent): reference attribute in B (the many side) and a <b>set</b> of references in A.</li>
+<li><b>*:*</b> (Client–PropertyForRent): a set of references in each object (or an intermediate class, like relational).</li></ul>
+<p><b>Referential integrity techniques:</b> (1) don't allow explicit deletes — <b>garbage collection</b> (GemStone); (2) allow deletes, system detects invalid references and sets them to NULL or disallows the delete (<b>Versant</b>); (3) allow modify/delete and maintain integrity automatically with <b>inverse attributes</b> (Ontos, Objectivity/DB, ObjectStore, ODMG).</p>
+<p><b>Behavioral design</b> — public vs private methods; three types:</p>
+<ul><li><b>Constructors and destructors</b> — create instances (each gets a unique OID) / delete them (or garbage collection).</li>
+<li><b>Access</b> — return attribute values (getSalary, getContactDetails, getAverageSalary, derived getAge). SQL:2011 auto-generates <b>observer (get)</b> methods.</li>
+<li><b>Transform</b> — change state (incrementSalary). SQL:2011 auto-generates <b>mutator (put)</b> methods.</li></ul>
+<p>Identifying methods: per class, and top-down decomposition of the application.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Object = entity + behavior. Message and encapsulation have no CDM equivalent. RI: garbage collection (GemStone) / set null or refuse (Versant) / inverse attributes (ODMG). Methods: constructor/destructor, access, transform.</div>
+</article>
+
+<article class="ex" id="uml">
+<header><h3>5. UML diagrams (§27.8)</h3><span class="tag hi">Likely</span><span class="src">US p.936–943 / PDF p.984–991</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p>UML unified Booch, Rumbaugh's OMT and Jacobson's OOSE; adopted by the OMG. "A standard language for specifying, constructing, visualizing, and documenting the artifacts of a software system." Stereotypes are written in &lt;&lt; … &gt;&gt;.</p>
+<div class="grid2">
+<div><b>Structural (static)</b><ul>
+<li><b>Class</b> diagrams — used for ER modeling</li>
+<li><b>Object</b> diagrams — instances of classes at a point in time ("semantic net"); validate the class diagram</li>
+<li><b>Component</b> diagrams — physical software components and dependencies (rectangle with two tabs; dotted arrow)</li>
+<li><b>Deployment</b> diagrams — runtime configuration: hardware nodes (3-D cubes) and components</li></ul></div>
+<div><b>Behavioral (dynamic)</b><ul>
+<li><b>Use case</b> — functionality (ellipses), actors (stick figures), associations; requirements stage; named verb + object ("View property")</li>
+<li><b>Sequence</b> — object interactions over time for one use case; lifelines, activation boxes, X = destruction</li>
+<li><b>Collaboration</b> — interactions as numbered messages, free-form layout</li>
+<li><b>Statechart</b> — how one object changes state in response to events (rounded boxes, "event/action" arrows, solid circle = initial, bull's-eye = final)</li>
+<li><b>Activity</b> — flow of control between activities; diamonds = branches, bars = fork/join, swimlanes</li></ul></div>
+</div>
+<p><b>Use in the methodology:</b> produce use case diagrams from the requirements; the first-cut class diagram (ER model); a sequence diagram for each use case or group of related use cases, showing the interaction between classes (collaboration diagrams can easily be produced from the sequence diagrams). The list continues past p.991, outside the assigned pages.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Structural = class, object, component, deployment. Behavioral = use case, sequence, collaboration, statechart, activity.</div>
+</article>
+
+</main>
+<footer>Recreated from Connolly &amp; Begg, <i>Database Systems</i> 6e, Ch 27, for personal exam study.</footer>
+</body>
+</html>

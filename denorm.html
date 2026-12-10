@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Denormalization — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main>
+<h1>Denormalization and Controlled Redundancy (Ch 19, Step 7)</h1>
+<p class="lead">Book: Ch 19 = US 537–547 = <b>PDF 585–595</b>. All examples use the DreamHome sample relations of Fig 19.1.</p>
+
+<article class="ex" id="what">
+<header><h3>1. What is denormalization, and when?</h3><span class="src">§19.1 — US p.537–539 / PDF p.585–587</span></header>
+<div class="label">Problem</div><p>Define denormalization. Give its disadvantages and the rule of thumb for using it. Why is the DreamHome Branch relation left in 2NF?</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>Denormalization:</b> a refinement to the relational schema such that the degree of normalization for a modified relation is less than the degree of at least one of the original relations. (Also used loosely for combining two relations into one that is still normalized but has more nulls.) Also called <b>usage refinement</b>. Step 7 objective: determine whether introducing redundancy in a controlled manner by relaxing the normalization rules will improve performance.</p>
+<p>Consider it <b>only when</b> the system is estimated not to meet its performance requirements. Normalization is not skipped — it forces us to understand each attribute.</p>
+<p><b>Factors against:</b></p>
+<ul><li>makes implementation more complex;</li><li>often sacrifices flexibility;</li><li>may speed up retrievals but <b>slows down updates</b>.</li></ul>
+<p><b>Rule of thumb:</b> if performance is unsatisfactory and a relation has a <b>low update rate</b> and a <b>very high query rate</b>, denormalization may be viable. The transaction/relation cross-reference matrix (Step 4.1) helps find candidates.</p>
+<p><b>Branch example:</b> <code>Branch(branchNo, street, city, postcode, mgrStaffNo)</code> — postcode → city, so strictly it is only in <b>2NF</b>. 3NF would need <code>Branch(branchNo, street, postcode, mgrStaffNo)</code> + <code>Postcode(postcode, city)</code>, but we almost never want the address without the city, so every address lookup would need a join. We settle for 2NF.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Denormalize only for performance; faster reads, slower updates; low update rate + high query rate. Branch is kept in 2NF (postcode → city).</div>
+</article>
+
+<article class="ex" id="steps">
+<header><h3>2. Steps 7.1–7.7 with their DreamHome examples</h3><span class="tag hi">Likely list question</span><span class="src">US p.539–547 / PDF p.587–595, Figs 19.2–19.9</span></header>
+<div class="label">Problem</div><p>List the situations in which denormalization is considered, with an example of each.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>7.1 Combining one-to-one (1:1) relationships.</b> Client and Interview (1:1, optional) are often read together → combine into <code>ClientInterview(clientNo, fName, lName, telNo, prefType, maxRent, eMail, staffNo, dateInterview, comment)</code>. Only for relations frequently referenced together and rarely separately. Cost: many nulls (only CR56 and CR62 have interviews) → wasted space.</p>
+<div class="scroll"><table><caption>Fig 19.2(b) ClientInterview</caption><tr><th>clientNo</th><th>fName</th><th>lName</th><th>telNo</th><th>prefType</th><th>maxRent</th><th>eMail</th><th>staffNo</th><th>dateInterview</th><th>comment</th></tr>
+<tr><td>CR76</td><td>John</td><td>Kay</td><td>0207-774-5632</td><td>Flat</td><td>425</td><td>john.kay@gmail.com</td><td></td><td></td><td></td></tr>
+<tr><td>CR56</td><td>Aline</td><td>Stewart</td><td>0141-848-1825</td><td>Flat</td><td>350</td><td>astewart@hotmail.com</td><td>SG37</td><td>11-Apr-12</td><td>current lease ends in June</td></tr>
+<tr><td>CR74</td><td>Mike</td><td>Ritchie</td><td>01475-392178</td><td>House</td><td>750</td><td>mritchie01@yahoo.co.uk</td><td></td><td></td><td></td></tr>
+<tr><td>CR62</td><td>Mary</td><td>Tregear</td><td>01224-196720</td><td>Flat</td><td>600</td><td>maryt@hotmail.co.uk</td><td>SA9</td><td>7-Mar-12</td><td>needs property urgently</td></tr></table></div>
+
+<p><b>7.2 Duplicating non-key attributes in 1:* relationships to reduce joins.</b> Copy the owner's <code>lName</code> from PrivateOwner into PropertyForRent:</p>
+<pre>-- before                                   -- after (lName duplicated)
+SELECT p.*, o.lName                         SELECT p.*
+FROM PropertyForRent p, PrivateOwner o      FROM PropertyForRent p
+WHERE p.ownerNo = o.ownerNo                 WHERE branchNo = 'B003';
+  AND branchNo = 'B003';</pre>
+<p>Revised PropertyForRent lName values: PA14 Keogh, PL94 Farrel, PG4 Murphy, PG36 Shaw, PG21 Farrel, PG16 Shaw (Farrel and Shaw appear twice → must keep copies consistent). Costs: updates to the parent must also update the child; extra time to maintain consistency; more storage. Justified here because owners rarely change names.</p>
+<p><b>Lookup (reference / pick-list) table</b> — special case of 1:*: <code>PropertyType(type, description)</code> with codes, e.g. a 1-byte code instead of a 5-byte "House"/"Flat". Advantages: smaller child relation; a description change is made once; validates user input. If used in frequent queries and the description rarely changes, duplicate the description in the child too (Fig 19.5); keep the lookup table for validation.</p>
+
+<p><b>7.3 Duplicating foreign key attributes in 1:* relationships to reduce joins.</b> To list owners at a branch you must go through PropertyForRent. Copy <code>branchNo</code> into PrivateOwner (a direct Branch–PrivateOwner relationship):</p>
+<pre>SELECT o.lName FROM PrivateOwner o WHERE branchNo = 'B003';</pre>
+<p>Needs extra FK constraints. Doesn't work if an owner can use several branches (that would be *:*). Even better justified if PropertyForRent had no branchNo — then it saves two joins (Staff and PropertyForRent).</p>
+
+<p><b>7.4 Duplicating attributes in *:* relationships to reduce joins.</b> Client *:* PropertyForRent via Viewing. Sales staff only need the property's <code>street</code> when calling clients who haven't commented → copy street into Viewing:</p>
+<pre>-- before: 3-table join                              -- after: 2-table join
+SELECT p.street, c.*, v.viewDate                     SELECT c.*, v.street, v.viewDate
+FROM Client c, Viewing v, PropertyForRent p          FROM Client c, Viewing v
+WHERE v.propertyNo = p.propertyNo                    WHERE c.clientNo = v.clientNo
+  AND c.clientNo = v.clientNo AND comment IS NULL;     AND comment IS NULL;</pre>
+
+<p><b>7.5 Introducing repeating groups.</b> Each branch has at most 3 telephone numbers (Telephone 3:1 Branch). Store them in Branch as <code>telNo1, telNo2, telNo3</code>. Only when: (1) the absolute number of items is known (max 3); (2) the number is static; (3) the number is not very large (typically ≤ 10). Variant: keep one (the main) number in Branch and the rest in Telephone — no nulls, since every branch has at least one.</p>
+<div class="scroll"><table><caption>Fig 19.8(b) Branch with repeating group</caption><tr><th>branchNo</th><th>street</th><th>city</th><th>postcode</th><th>telNo1</th><th>telNo2</th><th>telNo3</th></tr>
+<tr><td>B005</td><td>22 Deer Rd</td><td>London</td><td>SW1 4EH</td><td>0207-886-1212</td><td>0207-886-1300</td><td>0207-886-4100</td></tr>
+<tr><td>B007</td><td>16 Argyll St</td><td>Aberdeen</td><td>AB2 3SU</td><td>01224-67125</td><td></td><td></td></tr>
+<tr><td>B003</td><td>163 Main St</td><td>Glasgow</td><td>G11 9QX</td><td>0141-339-2178</td><td>0141-339-4439</td><td></td></tr>
+<tr><td>B004</td><td>32 Manse Rd</td><td>Bristol</td><td>BS99 1NZ</td><td>0117-916-1170</td><td></td><td></td></tr>
+<tr><td>B002</td><td>56 Clover Dr</td><td>London</td><td>NW10 6EU</td><td>0208-963-1030</td><td></td><td></td></tr></table></div>
+
+<p><b>7.6 Creating extract tables.</b> Peak-time reports that join many relations and use derived data, where data a few hours old is acceptable → build one highly denormalized extract table, usually in an <b>overnight batch run</b>, and let reports read it instead of the base relations.</p>
+
+<p><b>7.7 Partitioning relations.</b> Break very large relations (and indexes) into smaller, more manageable partitions:</p>
+<ul><li><b>Horizontal partitioning:</b> distributes the <b>tuples</b> of a relation across smaller relations.</li>
+<li><b>Vertical partitioning:</b> distributes the <b>attributes</b> across smaller relations; the <b>primary key is duplicated</b> so the original can be rebuilt.</li></ul>
+</div></details>
+<details class="exp"><summary>Explanation — the common idea</summary><div class="body"><p>Every step trades extra storage and update work for <b>fewer joins</b> on frequent or critical queries. Always weigh: will the duplicated data change often? Can consistency be maintained automatically (e.g., triggers)? How many nulls will appear?</p></div></details>
+<div class="memo"><b>Memorize (7 items):</b> 7.1 combine 1:1 · 7.2 duplicate non-key attributes in 1:* (+ lookup tables) · 7.3 duplicate FKs in 1:* · 7.4 duplicate attributes in *:* · 7.5 repeating groups · 7.6 extract tables · 7.7 partitioning (horizontal = rows, vertical = columns + PK).</div>
+</article>
+
+</main>
+<footer>Recreated from Connolly &amp; Begg, <i>Database Systems</i> 6e, Ch 19, for personal exam study.</footer>
+</body>
+</html>

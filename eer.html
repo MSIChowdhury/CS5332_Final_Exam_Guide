@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EER — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main>
+<h1>Enhanced ER: Specialization / Generalization (Ch 13)</h1>
+<p class="lead">Book: Ch 13 = US 385–395 = <b>PDF 433–443</b> (§13.1 only — aggregation/composition are outside the assigned pages).</p>
+
+<article class="ex" id="allstaff">
+<header><h3>1. Why superclasses/subclasses? The AllStaff relation</h3><span class="src">Fig 13.1 — US p.387 / PDF p.435</span></header>
+<div class="scroll"><table><caption>AllStaff</caption>
+<tr><th>staffNo</th><th>name</th><th>position</th><th>salary</th><th>mgrStartDate</th><th>bonus</th><th>salesArea</th><th>carAllowance</th><th>typingSpeed</th></tr>
+<tr><td>SL21</td><td>John White</td><td>Manager</td><td>30000</td><td>01/02/95</td><td>2000</td><td></td><td></td><td></td></tr>
+<tr><td>SG37</td><td>Ann Beech</td><td>Assistant</td><td>12000</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>SG66</td><td>Mary Martinez</td><td>Sales Manager</td><td>27000</td><td></td><td></td><td>SA1A</td><td>5000</td><td></td></tr>
+<tr><td>SA9</td><td>Mary Howe</td><td>Assistant</td><td>9000</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>SL89</td><td>Stuart Stern</td><td>Secretary</td><td>8500</td><td></td><td></td><td></td><td></td><td>100</td></tr>
+<tr><td>SL31</td><td>Robert Chin</td><td>Snr Sales Asst</td><td>17000</td><td></td><td></td><td>SA2B</td><td>3700</td><td></td></tr>
+<tr><td>SG5</td><td>Susan Brand</td><td>Manager</td><td>24000</td><td>01/06/91</td><td>2350</td><td></td><td></td><td></td></tr>
+</table></div>
+<div class="label">Problem</div><p>What is wrong with AllStaff, and how do superclasses/subclasses help?</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p>Attributes for all staff (staffNo, name, position, salary) are always filled, but job-specific ones (Manager: mgrStartDate, bonus; Sales Personnel: salesArea, carAllowance; Secretary: typingSpeed) are mostly <b>null</b>. Make <b>Staff</b> the superclass with the common attributes and <b>Manager, SalesPersonnel, Secretary</b> subclasses with their own attributes. Subclasses can also have their own relationships (e.g., SalesPersonnel Uses Car; Manager Manages Branch).</p>
+<p>Two reasons to use them: (1) avoid describing similar concepts more than once (saves time, more readable); (2) add semantic information ("Manager IS-A member of staff", "flat IS-A type of property").</p>
+</div></details>
+</article>
+
+<article class="ex" id="defs">
+<header><h3>2. Definitions</h3><span class="src">§13.1.1–13.1.5 — US p.386–389 / PDF p.434–437</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<table>
+<tr><th>Term</th><th>Definition</th></tr>
+<tr><td>Superclass</td><td>An entity type that includes one or more distinct subgroupings of its occurrences, which must be represented in a data model.</td></tr>
+<tr><td>Subclass</td><td>A distinct subgrouping of occurrences of an entity type, which must be represented in a data model.</td></tr>
+<tr><td>Superclass/subclass relationship</td><td>The relationship between a superclass and one of its subclasses; it is <b>1:1</b>. A subclass member is the same entity with a distinct role.</td></tr>
+<tr><td>Attribute inheritance</td><td>A subclass entity has the superclass attributes plus its own.</td></tr>
+<tr><td>Type hierarchy</td><td>An entity, its subclasses, their subclasses… also called specialization hierarchy, generalization hierarchy, IS-A hierarchy.</td></tr>
+<tr><td>Shared subclass</td><td>A subclass with more than one superclass → <b>multiple inheritance</b>.</td></tr>
+<tr><td>Specialization</td><td>The process of <b>maximizing the differences</b> between members of an entity by identifying their distinguishing characteristics — <b>top-down</b>.</td></tr>
+<tr><td>Generalization</td><td>The process of <b>minimizing the differences</b> between entities by identifying their common characteristics — <b>bottom-up</b>.</td></tr>
+<tr><td>Participation constraint</td><td>Determines whether every member in the superclass must participate as a member of a subclass: <b>Mandatory</b> or <b>Optional</b>.</td></tr>
+<tr><td>Disjoint constraint</td><td>Whether a member of a superclass can be a member of one (<b>Or</b> = disjoint) or more than one (<b>And</b> = nondisjoint) subclass. Applies only with 2+ subclasses.</td></tr>
+</table>
+<p>UML diagram: subclasses joined by lines to a <b>triangle pointing to the superclass</b>; constraints written in curly brackets under it, e.g. <b>{Optional, And}</b>. Four categories: {Mandatory, Or}, {Optional, Or}, {Mandatory, And}, {Optional, And}.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Specialization = top-down, maximize differences. Generalization = bottom-up, minimize differences. {Mandatory|Optional, Or|And}.</div>
+</article>
+
+<article class="ex" id="staff">
+<header><h3>3. Staff job roles and contracts (Figs 13.2–13.4)</h3><span class="src">US p.389–392 / PDF p.437–440</span></header>
+<div class="label">Problem</div><p>Model Staff with job-role subclasses (Manager, SalesPersonnel, Secretary) and contract subclasses (FullTimePermanent, PartTimeTemporary). Give the constraints. Add SalesManager and AssistantSecretary.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="erd" id="h1"></div>
+<div class="erd" id="h2"></div>
+<ul>
+<li><b>Job role: {Optional, And}</b> — a staff member need not have a job role (optional), and can be in more than one (nondisjoint, e.g., Manager and SalesPersonnel).</li>
+<li><b>Contract: {Mandatory, Or}</b> — every staff member has a contract (mandatory), either full-time permanent or part-time temporary but not both (disjoint).</li>
+<li><b>SalesManager</b> = shared subclass of SalesPersonnel and Manager → inherits staffNo, name, position, salary, salesArea, carAllowance, mgrStartDate, bonus, plus its own <b>salesTarget</b>.</li>
+<li><b>AssistantSecretary</b> = subclass of Secretary → inherits Staff attributes + typingSpeed, plus its own <b>startDate</b>.</li>
+<li>Relationships: Staff superclass — Branch <b>Has</b> Staff (1..1 : 1..*); Manager subclass — Manager <b>Manages</b> Branch (1..1 : 1..1).</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> Job roles {Optional, And}; contracts {Mandatory, Or}. SalesManager (salesTarget) is a shared subclass = multiple inheritance.</div>
+</article>
+
+<article class="ex" id="dreamhome">
+<header><h3>4. Worked example: Branch user views of DreamHome (Figs 13.5–13.7)</h3><span class="tag hi">Book worked example</span><span class="src">§13.1.7 — US p.393–395 / PDF p.441–443</span></header>
+<div class="label">Problem</div><p>Apply specialization/generalization to (a) Staff with Manager and Supervisor, (b) PrivateOwner and BusinessOwner, (c) all persons. Give the constraints and justify.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="erd" id="h3"></div>
+<p><b>(a) Staff → Manager, Supervisor: {Optional, Or}.</b> Three options were considered: one generalized Staff entity; three separate entities; or subclasses. Choose subclasses because Manager has extra attributes (<b>mgrStartDate, bonus</b>) and both have their own relationships (<b>Manager Manages Branch</b>, <b>Supervisor Supervises Staff</b>). Optional: not all staff are managers/supervisors. Or: nobody is both.</p>
+<div class="erd" id="h4"></div>
+<p><b>(b) Owner → PrivateOwner, BusinessOwner: {Mandatory, Or}.</b> Shared attributes <b>address, telNo</b> and a similar relationship to PropertyForRent; different attributes (PrivateOwner: ownerNo, name; BusinessOwner: bName, bType, contactName). Mandatory: every owner is one of the two. Or: cannot be both. The superclass Owner is related to PropertyForRent through <b>Owns</b>.</p>
+<p><b>(c) Person → Staff (with Manager, Supervisor), PrivateOwner, Client</b> (they share number and name). The book decides <b>not</b> to use (c) — only (a) and (b) are kept in the final EER diagram (Fig 13.8). The position of subclasses above or below the superclass doesn't matter; the triangle must point to the superclass.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Staff → {Manager, Supervisor} = <b>{Optional, Or}</b>. Owner → {PrivateOwner, BusinessOwner} = <b>{Mandatory, Or}</b>. Person superclass considered but not used.</div>
+</article>
+
+</main>
+<footer>Recreated from Connolly &amp; Begg, <i>Database Systems</i> 6e, Ch 13, for personal exam study.</footer>
+<script>
+// Small hierarchy renderer: superclass on top, triangle, subclasses below.
+function hier(id, sup, subs, cons, extra) {
+  const W = Math.max(520, subs.length * 175 + 20), NS = "http://www.w3.org/2000/svg";
+  const bh = (a) => 30 + 18 * a.length;
+  const H = 70 + bh(sup.attrs) + 60 + Math.max(...subs.map((s) => bh(s.attrs))) - 40;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" xmlns="${NS}"><style>
+  .b{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}.h{fill:var(--code);stroke:var(--ink);stroke-width:1.3}
+  .t{fill:var(--ink);font:600 13px system-ui}.a{fill:var(--ink);font:12.5px system-ui}.p{fill:var(--pk);font:600 12.5px system-ui;text-decoration:underline}
+  .l{stroke:var(--ink);stroke-width:1.3;fill:none}.c{fill:var(--accent);font:700 13px system-ui}</style>`;
+  const box = (x, y, w, e) => {
+    let r = `<rect class="b" x="${x}" y="${y}" width="${w}" height="${bh(e.attrs)}" rx="3"/><rect class="h" x="${x}" y="${y}" width="${w}" height="24" rx="3"/>`;
+    r += `<text class="t" x="${x + w / 2}" y="${y + 16}" text-anchor="middle">${e.title}</text>`;
+    e.attrs.forEach((a, i) => (r += `<text class="${i === 0 && e.pk ? "p" : "a"}" x="${x + 8}" y="${y + 40 + i * 18}">${a}</text>`));
+    return r;
+  };
+  const sw = 160, supX = W / 2 - 90, supY = 10, supH = bh(sup.attrs);
+  s += box(supX, supY, 180, sup);
+  const triTop = supY + supH, cx = W / 2;
+  s += `<path class="l" d="M${cx},${triTop} L${cx - 10},${triTop + 16} L${cx + 10},${triTop + 16} Z"/>`;
+  s += `<line class="l" x1="${cx}" y1="${triTop + 16}" x2="${cx}" y2="${triTop + 40}"/>`;
+  s += `<text class="c" x="${cx + 18}" y="${triTop + 32}">${cons}</text>`;
+  const gap = (W - subs.length * sw) / (subs.length + 1), subY = triTop + 70;
+  const xs = subs.map((_, i) => gap + i * (sw + gap));
+  s += `<line class="l" x1="${xs[0] + sw / 2}" y1="${triTop + 40}" x2="${xs[xs.length - 1] + sw / 2}" y2="${triTop + 40}"/>`;
+  subs.forEach((e, i) => { s += `<line class="l" x1="${xs[i] + sw / 2}" y1="${triTop + 40}" x2="${xs[i] + sw / 2}" y2="${subY}"/>` + box(xs[i], subY, sw, e); });
+  document.getElementById(id).innerHTML = s + "</svg>" + (extra ? `<p style="margin:6px 8px;font-size:14px">${extra}</p>` : "");
+}
+const staff = { title: "Staff", pk: true, attrs: ["staffNo", "name", "position", "salary"] };
+hier("h1", staff, [
+  { title: "Manager", attrs: ["mgrStartDate", "bonus"] },
+  { title: "SalesPersonnel", attrs: ["salesArea", "carAllowance"] },
+  { title: "Secretary", attrs: ["typingSpeed"] }], "{Optional, And}",
+  "Shared subclass SalesManager (salesTarget) under SalesPersonnel AND Manager; AssistantSecretary (startDate) under Secretary.");
+hier("h2", staff, [
+  { title: "FullTimePermanent", attrs: ["salaryScale", "holidayAllowance"] },
+  { title: "PartTimeTemporary", attrs: ["hourlyRate"] }], "{Mandatory, Or}");
+hier("h3", { title: "Staff", pk: true, attrs: ["staffNo", "name", "position", "salary", "…"] }, [
+  { title: "Manager", attrs: ["mgrStartDate", "bonus"] },
+  { title: "Supervisor", attrs: ["(no extra attributes)"] }], "{Optional, Or}",
+  "Manager Manages Branch;  Supervisor Supervises Staff.");
+hier("h4", { title: "Owner", attrs: ["address", "telNo"] }, [
+  { title: "PrivateOwner", pk: true, attrs: ["ownerNo", "name"] },
+  { title: "BusinessOwner", attrs: ["bName", "bType", "contactName"] }], "{Mandatory, Or}",
+  "Owner Owns PropertyForRent.");
+</script>
+</body>
+</html>

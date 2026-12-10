@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Background — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main>
+<h1>Background (Intro handout, midterm topics)</h1>
+<p class="lead">Handout <i>01a Intro</i> (4 pages). Lower priority for the final, but the same handouts were used on the midterm.</p>
+
+<article class="ex" id="db">
+<header><h3>1. Definitions of database and DBMS</h3><span class="tag hi">Handout</span><span class="src">Handout 01a p.1 (handwritten)</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>Database:</b> a collection of data which is shared and used <b>concurrently</b> for multiple purposes. The data are organized by certain data structures.</p>
+<p><b>Database Management System (DBMS):</b> a collection of routines, usually in an integrated package, for efficiently storing, modifying and retrieving data for shared, concurrent use by several users, with consideration for data <b>integrity</b>, <b>protection</b> and <b>privacy</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Database = shared, concurrent, multi-purpose data. DBMS = routines to store, modify, retrieve data for shared concurrent use + integrity, protection, privacy.</div>
+</article>
+
+<article class="ex" id="struct">
+<header><h3>2. DBMS, database and application system structure</h3><span class="src">Handout 01a p.2; Connolly Fig 3.20 (01a p.3)</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="scroll"><table>
+<tr><th>User</th><th>Uses</th><th>Goes through</th></tr>
+<tr><td>Naive users</td><td>Application programs</td><td>Application program object code → database manager</td></tr>
+<tr><td>Application programmers</td><td>System calls</td><td>DML precompiler (SQL) → object code → database manager</td></tr>
+<tr><td>Casual users</td><td>Query</td><td>Query processor → database manager</td></tr>
+<tr><td>Database administrator</td><td>Database scheme</td><td>DDL compiler (SQL) → data dictionary</td></tr>
+</table></div>
+<p>Database manager → <b>file manager</b> → disk storage (data files + <b>data dictionary</b>).</p>
+<p><b>Connolly Fig 3.20 components:</b></p>
+<ul>
+<li><b>Query processor</b> — transforms queries into low-level instructions for the database manager.</li>
+<li><b>Database manager (DM)</b> — interfaces with user programs and queries; checks external and conceptual schemas; calls the file manager.</li>
+<li><b>File manager</b> — manipulates storage files, allocates disk space, maintains indexes; passes I/O requests to access methods.</li>
+<li><b>DML preprocessor</b> — converts DML embedded in an application into host-language function calls (works with the query processor).</li>
+<li><b>DDL compiler</b> — converts DDL into tables of metadata stored in the catalog.</li>
+<li><b>Catalog manager</b> — manages the system catalog (data dictionary).</li>
+<li>Also: access methods, system buffers, database and system catalog.</li>
+</ul>
+</div></details>
+</article>
+
+<article class="ex" id="ansi">
+<header><h3>3. ANSI/X3/SPARC three-level architecture</h3><span class="src">Handout 01a p.4</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<table>
+<tr><th>Level</th><th>View</th><th>Also called</th></tr>
+<tr><td>External</td><td>Individual users' views (User A, B, C external schemas)</td><td>Views, subschema, external schema, application view</td></tr>
+<tr><td>Conceptual</td><td>Organizational view of the database</td><td>Conceptual schema (includes the logical model)</td></tr>
+<tr><td>Internal</td><td>Physical view of the database</td><td>Internal schema</td></tr>
+</table>
+<p>Between external and conceptual: <b>logical data independence</b>. Between conceptual and internal: <b>physical data independence</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> External (user views) / Conceptual (organization) / Internal (physical). Logical independence upper, physical independence lower.</div>
+</article>
+
+</main>
+<footer>Recreated from course handout 01a for personal exam study.</footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheat Sheet — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+<style>.cs h2{margin-top:24px}.cs .item{margin:6px 0 10px}.cs .item a{font-weight:650;text-decoration:none}.cs .memo{margin-top:4px}</style>
+</head>
+<body>
+<main>
+<h1>Cheat Sheet — every "Memorize" box</h1>
+<p class="lead">Collected automatically from all pages, in priority order. Click a title to jump to the full worked example. Prints well (Ctrl/Cmd + P).</p>
+<div id="cs" class="cs"><p>Loading…</p></div>
+</main>
+<script>
+const SRC = [
+  ["normalization.html", "Normalization"], ["er.html", "ER Diagrams"], ["algebra.html", "Relational Algebra"],
+  ["dba.html", "DA vs DBA"], ["sql.html", "SQL"], ["denorm.html", "Denormalization"], ["eer.html", "EER (Ch 13)"],
+  ["web.html", "Web & DBMS"], ["methodology.html", "Methodology"], ["oodbms.html", "OODBMS & UML"],
+  ["plsql.html", "PL/SQL"], ["background.html", "Background"]];
+(async () => {
+  const out = document.getElementById("cs");
+  let html = "";
+  for (const [file, name] of SRC) {
+    try {
+      const doc = new DOMParser().parseFromString(await (await fetch(file)).text(), "text/html");
+      html += `<h2>${name}</h2>`;
+      doc.querySelectorAll("article.ex").forEach((a) => {
+        const m = a.querySelector(".memo");
+        if (!m) return;
+        const t = a.querySelector("h3").textContent;
+        html += `<div class="item"><a href="${file}#${a.id}">${t}</a><div class="memo">${m.innerHTML}</div></div>`;
+      });
+    } catch (e) {
+      html += `<h2>${name}</h2><p>Could not load <a href="${file}">${file}</a> — open it directly.</p>`;
+    }
+  }
+  out.innerHTML = html;
+})();
+</script>
+</body>
+</html>

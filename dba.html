@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DA vs DBA — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main>
+<h1>Data Administration vs Database Administration</h1>
+<p class="lead">Book: §20.6 = US 586–589 = <b>PDF 634–637</b>. Handout: <i>008 Relational algebra note &amp; DA-DBA</i> p.5.</p>
+
+<article class="ex" id="cmp">
+<header><h3>1. DA vs DBA — main task differences (Table 20.5)</h3><span class="tag hi">Handout — very likely</span><span class="src">Handout 008 p.5; US p.589 / PDF p.637</span></header>
+<div class="label">Problem</div><p>Compare data administration and database administration.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="scroll"><table>
+<tr><th>Data administration (DA)</th><th>Database administration (DBA)</th></tr>
+<tr><td>Involved in strategic IS planning</td><td>Evaluates new DBMSs</td></tr>
+<tr><td>Determines long-term goals</td><td>Executes plans to achieve goals</td></tr>
+<tr><td>Enforces standards, policies, and procedures</td><td>Enforces standards, policies, and procedures</td></tr>
+<tr><td>Determines data requirements</td><td>Implements data requirements</td></tr>
+<tr class="hl"><td>✓ Develops <b>conceptual and logical</b> database design</td><td>✓ Develops <b>logical and physical</b> database design</td></tr>
+<tr><td>Develops and maintains corporate data model</td><td>Implements physical database design</td></tr>
+<tr><td>Coordinates system development</td><td>Monitors and controls database</td></tr>
+<tr><td><b>Managerial</b> orientation</td><td><b>Technical</b> orientation</td></tr>
+<tr><td><b>DBMS independent</b></td><td><b>DBMS dependent</b></td></tr>
+</table></div>
+</div></details>
+<details class="exp"><summary>Explanation (how to remember it)</summary><div class="body">
+<p>Read the table as "planner vs builder". The DA works <b>early</b> in the lifecycle (planning → logical design) on the organization's data as a business resource, so the role is managerial and doesn't care which DBMS is used. The DBA works <b>later</b> (application/physical design → operational maintenance) on the actual database system, so the role is technical and tied to a specific DBMS. Both enforce standards. Logical design is shared (DA: conceptual + logical; DBA: logical + physical) — the professor checked exactly that row.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> DA = strategic, long-term, data requirements, conceptual + logical, corporate data model, managerial, DBMS-independent. DBA = evaluates DBMSs, executes, implements, logical + physical, monitors, technical, DBMS-dependent.</div>
+</article>
+
+<article class="ex" id="defs">
+<header><h3>2. Definitions of DA and DBA</h3><span class="src">§20.6.1–20.6.2 — US p.587–588 / PDF p.635–636</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>Data administration:</b> the management of the data resource, which includes database planning, development, and maintenance of standards, policies and procedures, and conceptual and logical database design.</p>
+<p><b>Database administration:</b> the management of the physical realization of a database system, which includes physical database design and implementation, setting security and integrity controls, monitoring system performance, and reorganizing the database, as necessary.</p>
+<p>The DA is responsible for the corporate data resource (including non-computerized data) and advises senior managers. In some organizations DA and DBA are combined.</p>
+</div></details>
+</article>
+
+<article class="ex" id="tasks">
+<header><h3>3. Task lists (Tables 20.3 and 20.4)</h3><span class="src">US p.587–588 / PDF p.635–636</span></header>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="grid2">
+<div><b>DA tasks (Table 20.3)</b><ul>
+<li>Selecting appropriate productivity tools</li>
+<li>Assisting in development of corporate IT/IS and enterprise strategies</li>
+<li>Undertaking feasibility studies and planning for database development</li>
+<li>Developing a corporate data model</li>
+<li>Determining the organization's data requirements</li>
+<li>Setting data collection standards and data formats</li>
+<li>Estimating volumes of data and likely growth</li>
+<li>Determining patterns and frequencies of data usage</li>
+<li>Determining data access requirements and safeguards (legal and enterprise)</li>
+<li>Undertaking conceptual and logical database design</li>
+<li>Liaising with DBA staff and application developers</li>
+<li>Educating users on data standards and legal responsibilities</li>
+<li>Keeping up to date with IT/IS and enterprise developments</li>
+<li>Ensuring documentation is up to date (standards, policies, data dictionary, controls)</li>
+<li>Managing the data dictionary</li>
+<li>Liaising with users on new requirements and data access/performance problems</li>
+<li>Developing a security policy</li>
+</ul></div>
+<div><b>DBA tasks (Table 20.4)</b><ul>
+<li>Evaluating and selecting DBMS products</li>
+<li>Undertaking physical database design</li>
+<li>Implementing a physical database design using a target DBMS</li>
+<li>Defining security and integrity constraints</li>
+<li>Liaising with database application developers</li>
+<li>Developing test strategies</li>
+<li>Training users</li>
+<li>Responsible for "signing off" the implemented database system</li>
+<li>Monitoring system performance and tuning the database</li>
+<li>Performing backups routinely</li>
+<li>Ensuring recovery mechanisms and procedures are in place</li>
+<li>Ensuring documentation is complete, including in-house material</li>
+<li>Keeping up to date with software/hardware developments and costs, installing updates</li>
+</ul></div>
+</div>
+</div></details>
+<div class="memo"><b>Memorize:</b> DA manages the data dictionary and develops the security <i>policy</i>; DBA defines security <i>constraints</i>, does backups and recovery, and tunes performance.</div>
+</article>
+
+</main>
+<footer>Recreated from course handout 008 and Connolly &amp; Begg §20.6 for personal exam study.</footer>
+</body>
+</html>
