@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ER Diagrams — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main>
+<h1>ER Diagrams (Ch 12 + Canvas E/R handouts)</h1>
+<p class="lead">Book: Ch 12 = US 357–377 = <b>PDF 405–425</b>. Handouts: <i>04A ER Model Hospital</i>, <i>04G Modeling &amp; ER</i>, <i>009A Ordering</i>, <i>009B CollegeDept</i>, <i>195A Students and Classes</i>, <i>299 Modeling &amp; ER set3</i>.</p>
+
+<div class="toc"><b>Examples on this page</b>
+<ol>
+<li><a href="#notation">Acceptable vs NOT acceptable relationship notation</a> (professor's rules)</li>
+<li><a href="#enroll">Enrollment System: Student, Class, Instructor, Classroom, Course</a></li>
+<li><a href="#salesorder">Carbon River sales order: form → data model → database design (with corrections)</a></li>
+<li><a href="#hasa">The "HAS-A" rule for placing foreign keys</a></li>
+<li><a href="#highline">Highline University: College, Department, Professor, Student (with corrections)</a></li>
+<li><a href="#homeoffice">Home Office product line marketing (Fig 2-16)</a></li>
+<li><a href="#viewridge">View Ridge Gallery (Fig 7-1) and min/max cardinality</a></li>
+<li><a href="#ch12mult">Book Ch 12: 1:1 Manages, 1:* Oversees, *:* Advertises</a></li>
+<li><a href="#ch12defs">Book Ch 12: definitions (entity, relationship, degree, recursive, attributes, keys, weak entity, multiplicity)</a></li>
+</ol></div>
+
+<div class="note">How to read the diagrams here: the symbol at the end of a line, <b>next to an entity</b>, says how many of <b>that</b> entity relate to one of the other. <b>||</b> = exactly one, <b>o|</b> = zero or one, <b>crow's foot</b> = many (with <b>o</b> = zero or more, with <b>|</b> = one or more). PK = <span class="pk">underlined</span>, FK = <span class="fk">(FK)</span>. Rounded boxes = weak / ID-dependent entities.</div>
+
+<!-- ============ NOTATION ============ -->
+<article class="ex" id="notation">
+<header><h3>1. Relationship notation: what the professor accepts</h3><span class="tag hi">Handout</span><span class="src">Handout 04A pp.1, 3–5; 04G p.1 (handwritten)</span></header>
+<div class="label">Problem</div><p>Show the acceptable ways to draw 1:1, 1:n and m:n relationships. Which notation is not acceptable?</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="scroll"><table>
+<tr><th>Style</th><th>1 : 1</th><th>1 : n</th><th>m : n</th></tr>
+<tr><td>Crow's feet (Oracle)</td><td>plain line ——</td><td>line with crow's foot on the n side —&lt;</td><td>crow's foot on both ends &gt;—&lt;</td></tr>
+<tr><td>Access (dot)</td><td>——</td><td>——● (dot on the n side)</td><td>●——●</td></tr>
+<tr><td>Numbers</td><td>1 —— 1</td><td>1 —— ∞</td><td>∞ —— ∞</td></tr>
+<tr><td>Min/max (bracket)</td><td>[1,1] —— [0,1]</td><td>[0,1] —— [1,n]</td><td>[0,m] —— [0,n]</td></tr>
+</table></div>
+<p><b>Acceptable:</b> crow's foot (with optional bars/circles: <code>+o——+&lt;</code> means [0,1] to [1,n]), dot notation, 1 / ∞ labels, min-max labels such as (1,1), (0,n), "1..∞". A 1:1 plain line "may be ok".</p>
+<p><b>NOT acceptable (marked X):</b> an <b>arrow</b> (← from n to 1, "no good notation for relationship"), and the <b>Peter Chen notation</b> with a <b>diamond</b> for the relationship and <b>ovals</b> for attributes.</p>
+<div class="erd" data-erd="n1"></div>
+<div class="erd" data-erd="n2"></div>
+<div class="erd" data-erd="n3"></div>
+<p>Also on these pages: <b>Peter Chen → E/R model</b>; <b>E. F. Codd → relations, relational algebra, relational database</b>. PK: underline. FK: write "(FK)".</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Use crow's feet. Never use arrows or Chen diamonds/ovals. Underline PKs, mark FKs.</div>
+</article>
+
+<!-- ============ ENROLLMENT ============ -->
+<article class="ex" id="enroll">
+<header><h3>2. Enrollment System E-R model</h3><span class="tag hi">Handout — posted for midterm and listed again</span><span class="src">Handout 195A pp.1–2 = 04A pp.6–7</span></header>
+<div class="label">Problem</div>
+<p>Entities given on the handout: <b>Student, Class, Instructor, Class Room, Course</b>. A <i>class</i> is one offering of a course in a semester (e.g., "Fall 2016, CS 5332, section 1"); a <i>course</i> is the catalog item (CS 5332). Students enroll in classes and get a grade. Draw the E-R model with PKs and FKs.</p>
+<details class="ans"><summary>Answer (the professor's model)</summary><div class="body">
+<div class="erd" data-erd="enroll"></div>
+<div class="schema">Student       (<span class="pk">studentID</span>, fName, lName, address, …)
+Instructor    (<span class="pk">instructorID</span>, i_fName, i_lName, i_address, …)
+Classroom     (<span class="pk">room_number</span>, size, num_seats, equipment, …)
+Course        (<span class="pk">course_number</span>, description, credit_hour, prerequisite, …)
+Class_Seminar (<span class="pk">CRN</span>, sectionNo, semester, class_time, instructorID(FK), course_number(FK), room_number(FK))
+Student_Class (<span class="pk">studentID</span>(FK), <span class="pk">CRN</span>(FK), grade)</div>
+</div></details>
+<details class="exp"><summary>Explanation</summary><div class="body">
+<ul>
+<li><b>Student ↔ Class is many-to-many</b> (a student takes many classes; a class has many students). Resolve it with the associative entity <b>Student_Class</b>, whose PK is <b>studentID + CRN</b>. <b>grade</b> belongs here — it describes one student in one class.</li>
+<li>Instructor 1 —&lt; Class_Seminar, Classroom 1 —&lt; Class_Seminar, Course 1 —&lt; Class_Seminar: each class has one instructor, one room, one course, so their PKs go into Class_Seminar as FKs.</li>
+<li>Keep Class and Course separate: CS 5332 (course) is offered many times (classes: Fall 2016 sec 1, Spring 2019 …).</li>
+</ul>
+</div></details>
+<div class="memo"><b>Memorize:</b> 6 boxes. Student_Class(studentID FK, CRN FK, grade). Class_Seminar(CRN, sectionNo, semester, class_time, instructorID FK, course_number FK, room_number FK).</div>
+</article>
+
+<!-- ============ SALES ORDER ============ -->
+<article class="ex" id="salesorder">
+<header><h3>3. Carbon River Furniture sales order: form → ER → database design</h3><span class="tag hi">Handout — "Ordering System E/R"</span><span class="src">Handout 009A (Kroenke Fig 5-32/5-33), 299 pp.1–2 (Fig 6-19) with handwritten corrections</span></header>
+<div class="label">Problem</div>
+<p>From the Carbon River Furniture Sales Order Form, build the data model and then the database design.</p>
+<div class="scroll"><table><caption>Sales Order Form (header: Sales Order Number, Date, Customer name/address/city/state/ZIP/phone, Salesperson name and code)</caption>
+<tr><th>ItemNumber</th><th>Description</th><th>Quantity</th><th>UnitPrice</th><th>ExtendedPrice</th></tr>
+<tr><td>92</td><td>Desk Chair</td><td>1</td><td>$650.00</td><td>$650.00</td></tr>
+<tr><td>81</td><td>Conference Table</td><td>1</td><td>$7,750.00</td><td>$7,750.00</td></tr>
+<tr><td>91</td><td>Side Chair</td><td>8</td><td>$485.00</td><td>$3,880.00</td></tr>
+<tr><td>78</td><td>Executive Desk</td><td>1</td><td>$3,500.00</td><td>$3,500.00</td></tr>
+<tr><td colspan="4" style="text-align:right">Subtotal</td><td>$15,780.00</td></tr>
+<tr><td colspan="4" style="text-align:right">Tax</td><td>$1,388.64</td></tr>
+<tr><td colspan="4" style="text-align:right">Total</td><td>$17,168.64</td></tr>
+</table></div>
+<details class="ans"><summary>Answer — book data model (Fig 5-33), before corrections</summary><div class="body">
+<ul>
+<li>CUSTOMER(CustomerID, LastName, FirstName, Address, City, State, ZIP, Phone)</li>
+<li>SALESPERSON(SalespersonID, SalespersonLastName, SalespersonFirstName, SalespersonCode)</li>
+<li>SALES_ORDER(SalesOrderNumber, Date, Subtotal, Tax, Total)</li>
+<li>ORDER_LINE_ITEM(SalesOrderNumber, LineNumber, Quantity, UnitPrice, ExtendedPrice) — ID-dependent (weak)</li>
+<li>ITEM(ItemNumber, UnitPrice, Description)</li>
+</ul>
+<p>CUSTOMER 1:N SALES_ORDER (an order must have a customer); SALESPERSON 1:N SALES_ORDER (an order may or may not have a salesperson); SALES_ORDER 1:N ORDER_LINE_ITEM; ITEM 1:N ORDER_LINE_ITEM. Quantity and ExtendedPrice belong to the order line; ItemNumber, Description, UnitPrice belong to ITEM.</p>
+</div></details>
+<details class="ans"><summary>Answer — corrected database design (what the professor wants)</summary><div class="body">
+<div class="erd" data-erd="sales"></div>
+<div class="schema">CUSTOMER        (<span class="pk">CustomerID</span>, LastName, FirstName, Address, City, State, ZIP, Phone)
+SALESPERSON     (<span class="pk">SalespersonID</span>, SalespersonLastName, SalespersonFirstName, SalespersonCode)
+SALES_ORDER     (<span class="pk">SalesOrderNumber</span>, Date, TaxRate, CustomerID(FK), SalespersonID(FK))
+ORDER_LINE_ITEM (<span class="pk">SalesOrderNumber</span>(FK), <span class="pk">ItemNumber</span>(FK), Quantity, SalePrice)
+ITEM / PRODUCT  (<span class="pk">ItemNumber</span>, UnitPrice, Description)</div>
+<p><b>Corrections he wrote on the handout:</b></p>
+<ul>
+<li>Crossed out <b>Subtotal</b>, <b>Total</b> (SALES_ORDER) and <b>ExtendedPrice</b> (ORDER_LINE_ITEM) — they are <b>derived</b> (calculated) and should not be stored.</li>
+<li>"Tax" → <b>Tax Rate</b> (store the rate; the tax amount is calculated).</li>
+<li>Added <b>CustomerID (FK)</b> and <b>SalesID (FK)</b> to SALES_ORDER.</li>
+<li>In ORDER_LINE_ITEM: LineNumber crossed out and replaced by <b>Item# (FK)</b> in the key; UnitPrice relabelled <b>Sale</b> price; ITEM relabelled <b>Product</b> with UnitPrice as the buy-in price.</li>
+<li>Wrote "<b>base tables</b>" over the design.</li>
+</ul>
+</div></details>
+<details class="exp"><summary>Explanation</summary><div class="body">
+<p>Derived values from the form: ExtendedPrice = Quantity × UnitPrice (8 × 485 = 3,880); Subtotal = sum of ExtendedPrice = 15,780; Tax = 8.8% × 15,780 = 1,388.64; Total = 15,780 + 1,388.64 = 17,168.64. Because they can always be recomputed, storing them only creates redundancy and the risk of inconsistency.</p>
+<p>The many-to-many between SALES_ORDER and ITEM (an order has many items; an item appears on many orders) is resolved by ORDER_LINE_ITEM.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Remove Subtotal, Total, ExtendedPrice. Tax → TaxRate. SALES_ORDER gets CustomerID(FK), SalespersonID(FK). Line item key = SalesOrderNumber + ItemNumber.</div>
+</article>
+
+<!-- ============ HAS-A ============ -->
+<article class="ex" id="hasa">
+<header><h3>4. The HAS-A rule: where does the foreign key go?</h3><span class="src">Handout 299 p.2 (Kroenke "By the Way", Fig 6-19 page)</span></header>
+<div class="label">Problem</div><p>State the rule for transforming HAS-A relationships (1:1, 1:N, N:M) into a database design.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>"Place the primary key of the parent in the child as a foreign key."</b></p>
+<ul>
+<li><b>1:1</b> (strong entities): either entity can be the parent, so the FK can go in either table.</li>
+<li><b>1:N</b>: the PK of the parent (the "1" side) goes into the child (the "N" side) as the FK.</li>
+<li><b>N:M</b>: create an <b>intersection table</b>, decomposing into two 1:N relationships; put each parent's PK in it as an FK (together they form its PK).</li>
+<li><b>Identifying</b> relationships (ID-dependent child): the parent's PK is already in the child's PK. <b>Mixed</b>: on the identifying side it is already there; on the nonidentifying side place the parent PK in the child.</li>
+</ul>
+<p>IS-A (supertype/subtype) relationships are different: the subtype's PK is the same as the supertype's PK.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> HAS-A: put the PK of the parent in the child as a foreign key. N:M → intersection table.</div>
+</article>
+
+<!-- ============ HIGHLINE ============ -->
+<article class="ex" id="highline">
+<header><h3>5. Highline University: College, Department, Professor, Student (Advising)</h3><span class="tag hi">Handout — "Department Professor Student Advising Administration E/R"</span><span class="src">Handout 009B (Kroenke Fig 6-27, 6-28) with handwritten corrections</span></header>
+<div class="label">Problem</div>
+<p>A college has many departments; a department is chaired by one professor; professors have appointments in departments (a professor can be in more than one department); a student majors in one department; professors advise students. Draw the model with PKs/FKs and list the referential integrity constraints.</p>
+<details class="ans"><summary>Answer — book design (Fig 6-28)</summary><div class="body">
+<div class="schema">COLLEGE     (<span class="pk">CollegeName</span>, DeanFirstName, DeanLastName, Phone, Building, Room)
+DEPARTMENT  (<span class="pk">DepartmentName</span>, Phone, TotalMajors, Building, Room, CollegeName(FK), ProfessorFirstName(FK)(AK1.1), ProfessorLastName(FK)(AK1.2))
+PROFESSOR   (<span class="pk">ProfessorFirstName</span>, <span class="pk">ProfessorLastName</span>, Building, OfficeNumber, Phone)
+APPOINTMENT (<span class="pk">DepartmentName</span>(FK), <span class="pk">ProfessorFirstName</span>(FK), <span class="pk">ProfessorLastName</span>(FK), Title, Terms)
+STUDENT     (<span class="pk">StudentNumber</span>, Title, DepartmentName(FK), StudentFirstName, StudentLastName, HomeStreet, HomeCity, HomeState, HomeZIP, Phone, ProfessorDepartment(FK), ProfessorFirstName(FK), ProfessorLastName(FK))</div>
+<p><b>Referential integrity constraints:</b></p>
+<ul>
+<li>CollegeName in DEPARTMENT must exist in CollegeName in COLLEGE</li>
+<li>(ProfessorFirstName, ProfessorLastName) in DEPARTMENT must exist in (ProfessorFirstName, ProfessorLastName) in PROFESSOR</li>
+<li>DepartmentName in APPOINTMENT must exist in DepartmentName in DEPARTMENT</li>
+<li>(ProfessorFirstName, ProfessorLastName) in APPOINTMENT must exist in … PROFESSOR</li>
+<li>DepartmentName in STUDENT must exist in DepartmentName in DEPARTMENT</li>
+<li>(ProfessorDepartment, ProfessorFirstName, ProfessorLastName) in STUDENT must exist in (DepartmentName, ProfessorFirstName, ProfessorLastName) in APPOINTMENT</li>
+</ul>
+<p>ProfessorDepartment is a renamed DepartmentName (a table can't have two columns with the same name). A FK need not have the same name as the PK it references.</p>
+</div></details>
+<details class="ans"><summary>Answer — corrected design (professor's handwriting)</summary><div class="body">
+<div class="erd" data-erd="highline"></div>
+<ul>
+<li>PROFESSOR key: names circled and replaced with <b>Professor_ID (PK)</b> — names are bad keys.</li>
+<li>APPOINTMENT relabelled <b>Contract</b>; its key = DepartmentName (FK) + <b>Professor_ID (FK)</b>.</li>
+<li>DEPARTMENT gets <b>Chair# (FK)</b> for the "Chairs" relationship; Phone → <b>Dept Phone</b>; in COLLEGE Phone → <b>College Phone</b>. CollegeName, DepartmentName, StudentNumber marked PK.</li>
+<li>Advising made many-to-many through a new <b>Advising schedule</b> entity: <b>Professor_ID (PK)(FK), Student# (PK)(FK), schedule</b>.</li>
+</ul>
+</div></details>
+<details class="exp"><summary>Explanation</summary><div class="body">
+<p>Two relationships between DEPARTMENT and PROFESSOR: <b>Chairs</b> (1:1 — each department has one chair; a professor chairs at most one department) and the M:N <b>appointment</b> (resolved by APPOINTMENT). College 1:N Department. Department 1:N Student (Major). Advises: professor ↔ student; with the advising schedule table one professor advises many students and a student can have more than one adviser.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Replace name keys with Professor_ID. APPOINTMENT/Contract(DepartmentName FK, Professor_ID FK, Title, Terms). Advising(Professor_ID FK, Student# FK, schedule). DEPARTMENT has CollegeName FK and Chair FK.</div>
+</article>
+
+<!-- ============ HOME OFFICE ============ -->
+<article class="ex" id="homeoffice">
+<header><h3>6. Home Office product line marketing support system</h3><span class="src">Handout 008 p.6 and 04A pp.8–9 (Hoffer Fig 2-16)</span></header>
+<div class="label">Problem</div><p>Read the data model: name each entity's PK and FKs, and state each relationship.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="erd" data-erd="homeoffice"></div>
+<ul>
+<li>CUSTOMER <b>Places</b> ORDER (1:N) → Customer_ID is the FK in ORDER.</li>
+<li>ORDER <b>Contains</b> ORDER LINE, ORDER LINE <b>Has</b> PRODUCT → ORDER LINE is the associative entity for the M:N ORDER–PRODUCT; PK = Order_Number + Product_ID (both FK), plus Order_Quantity.</li>
+<li>PRODUCT LINE <b>Includes</b> PRODUCT (1:N) → Product_Line_Name FK in PRODUCT.</li>
+<li>ORDER <b>Is billed on</b> INVOICE → Order_Number FK in INVOICE.</li>
+<li>INVOICE <b>Is paid on</b> PAYMENT (1:N) → PAYMENT PK = Invoice_Number + Payment_Date.</li>
+</ul>
+<p>The professor marked the FKs "(FK)": Customer_ID in ORDER, Order_Number and Product_ID in ORDER LINE, Product_Line_Name in PRODUCT, Order_Number in INVOICE, Invoice_Number in PAYMENT. Underlined = PK; dashed underline = FK.</p>
+<p>The same page defines: <b>Form</b> — a set of attributes in a predetermined format based on a single database record; <b>Report</b> — a set of attributes in a predetermined format based on many unrelated records; <b>Query</b> — a question answered from the database (e.g., QBE).</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 7 entities. ORDER LINE(Order_Number, Product_ID, Order_Quantity) resolves ORDER–PRODUCT M:N. PAYMENT key = Invoice_Number + Payment_Date.</div>
+</article>
+
+<!-- ============ VIEW RIDGE ============ -->
+<article class="ex" id="viewridge">
+<header><h3>7. View Ridge Gallery: database design and min/max cardinality</h3><span class="src">Handout 04G p.2 (Kroenke Fig 7-1, 7-2)</span></header>
+<div class="label">Problem</div><p>Read the VRG design: give the multiplicities on each relationship, and identify the intersection table.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="erd" data-erd="viewridge"></div>
+<ul>
+<li>CUSTOMER <b>PURCHASES / SOLD_TO</b> TRANS: a customer has 0..many transactions; a transaction has 0..1 customer (not sold yet).</li>
+<li>WORK <b>ACQUIRED</b> TRANS: a work has 1..many transactions (bought and resold); a transaction is for exactly 1 work.</li>
+<li>ARTIST <b>CREATES / CREATED_BY</b> WORK: professor wrote <b>(1,1)</b> at ARTIST and <b>(0,m) / (0,∞)</b> at WORK — each work has exactly one artist; an artist has zero or more works.</li>
+<li>CUSTOMER_ARTIST_INT(CustomerID FK, ArtistID FK) is the <b>intersection table</b> for the M:N "customer is interested in artist" (HAS_INTEREST_IN / ADMIRED_BY).</li>
+<li>AK = alternate key: Customer EmailAddress (AK1.1); Work (Title, Copy) = AK1; Artist (LastName, FirstName) = AK1.</li>
+</ul>
+<p>Fig 7-2 SQL elements: DDL — CREATE/ALTER/DROP/TRUNCATE TABLE; DML — SELECT (added by hand), INSERT, UPDATE, DELETE, MERGE; Views — CREATE/ALTER/DROP VIEW; SQL/PSM — functions, triggers, stored procedures.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> (min,max) notation: (1,1) = exactly one; (0,∞) or (0,m) = zero or more. Intersection table = CUSTOMER_ARTIST_INT.</div>
+</article>
+
+<!-- ============ CH12 MULTIPLICITY ============ -->
+<article class="ex" id="ch12mult">
+<header><h3>8. Book Ch 12: determining multiplicity (1:1, 1:*, *:*)</h3><span class="src">§12.6.1–12.6.3, Figs 12.14–12.16 — US p.372–375 / PDF p.420–423</span></header>
+<div class="label">Problem</div>
+<p>From the sample data, determine the multiplicity: (a) SG5 manages B003, SL21 manages B005, SG37 manages no branch. (b) SG37 oversees PG21 and PG36, SA9 oversees PA14, SG5 oversees none, PG4 is overseen by no one. (c) Glasgow Daily advertises PG21 and PG36, The West News advertises PG36, Aberdeen Express advertises PA14, PG4 is not advertised.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>(a) Staff Manages Branch — 1:1.</b> A member of staff manages <b>0..1</b> branch (put "0..1" beside Branch); each branch is managed by exactly <b>1..1</b> staff (put "1..1" beside Staff).</p>
+<div class="erd" data-erd="m1"></div>
+<p><b>(b) Staff Oversees PropertyForRent — 1:*.</b> A staff member oversees <b>0..*</b> properties ("0..*" beside PropertyForRent); a property is overseen by <b>0..1</b> staff ("0..1" beside Staff). If max is known: 0..100.</p>
+<div class="erd" data-erd="m2"></div>
+<p><b>(c) Newspaper Advertises PropertyForRent — *:*.</b> A newspaper advertises <b>1..*</b> properties ("1..*" beside PropertyForRent); a property is advertised in <b>0..*</b> newspapers ("0..*" beside Newspaper).</p>
+<div class="erd" data-erd="m3"></div>
+<p><b>Ternary</b> Registers (Staff, Branch, Client): multiplicity = range of one entity when the other (n−1) are fixed — e.g., for a fixed staff and branch, 0..* clients.</p>
+<p><b>Cardinality</b> = the maximum (the "1" or "*"); <b>participation</b> = the minimum (0 = optional, 1 = mandatory).</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Manages = 1..1 Staff / 0..1 Branch. Oversees = 0..1 Staff / 0..* Property. Advertises = 0..* Newspaper / 1..* Property. Multiplicity = cardinality (max) + participation (min).</div>
+</article>
+
+<!-- ============ CH12 DEFS ============ -->
+<article class="ex" id="ch12defs">
+<header><h3>9. Book Ch 12: definitions</h3><span class="src">§12.1–12.6 — US p.358–377 / PDF p.406–425</span></header>
+<details class="ans"><summary>Definitions</summary><div class="body">
+<table>
+<tr><th>Term</th><th>Meaning (book wording, shortened)</th><th>DreamHome example</th></tr>
+<tr><td>Entity type</td><td>A group of objects with the same properties, identified by the enterprise as having an independent existence.</td><td>Staff, Branch, PropertyForRent</td></tr>
+<tr><td>Entity occurrence</td><td>A uniquely identifiable object of an entity type.</td><td>staff SG14</td></tr>
+<tr><td>Relationship type</td><td>A set of meaningful associations among entity types.</td><td>Branch Has Staff</td></tr>
+<tr><td>Degree</td><td>The number of participating entity types: binary (2), ternary (3), quaternary (4).</td><td>Registers (Staff, Branch, Client) = ternary</td></tr>
+<tr><td>Recursive relationship</td><td>The same entity type participates more than once in different roles (role names).</td><td>Staff (Supervisor) Supervises Staff (Supervisee)</td></tr>
+<tr><td>Attribute / domain</td><td>A property of an entity or relationship; domain = set of allowable values.</td><td>staffNo, salary</td></tr>
+<tr><td>Simple vs composite</td><td>Single component vs made of several components.</td><td>address = street + city + postcode</td></tr>
+<tr><td>Single- vs multi-valued</td><td>One value vs several values per occurrence.</td><td>Branch telNo (multi-valued)</td></tr>
+<tr><td>Derived attribute</td><td>Value derived from other attribute(s).</td><td>duration = rentFinish − rentStart</td></tr>
+<tr><td>Candidate key</td><td>Minimal set of attributes that uniquely identifies each occurrence.</td><td>branchNo, postcode</td></tr>
+<tr><td>Primary key</td><td>The candidate key selected; others become alternate keys.</td><td>branchNo (postcode = alternate)</td></tr>
+<tr><td>Composite key</td><td>A candidate key with two or more attributes.</td><td>(propertyNo, newspaperName, dateAdvert)</td></tr>
+<tr><td>Strong entity</td><td>Existence does not depend on another entity.</td><td>Client</td></tr>
+<tr><td>Weak entity</td><td>Existence depends on another (owner) entity; no PK of its own.</td><td>Preference (of Client)</td></tr>
+<tr><td>Attribute on relationship</td><td>An attribute describing the association.</td><td>Newspaper Advertises Property: dateAdvert, cost</td></tr>
+<tr><td>Multiplicity</td><td>Number (range) of occurrences of an entity that may relate to one occurrence of the associated entity.</td><td>0..1, 1..1, 0..*, 1..*</td></tr>
+</table>
+</div></details>
+</article>
+
+</main>
+<footer>Recreated from course handouts (Kroenke, Hoffer, Connolly &amp; Begg excerpts) for personal exam study.</footer>
+<script>
+const two = (a, b, ae, be, label) => ({ w: 460, h: 60, entities: [
+  { id: "a", x: 10, y: 12, w: 120, title: a, attrs: [] }, { id: "b", x: 330, y: 12, w: 120, title: b, attrs: [] }],
+  rels: [{ a: "a", as: "r", b: "b", bs: "l", ae, be, label }] });
+window.ERDS = {
+  n1: two("A", "B", "1", "0..1", "1 : 1  (one to zero-or-one)"),
+  n2: two("A", "B", "0..1", "1..*", "1 : n  ([0,1] to [1,n])"),
+  n3: two("A", "B", "0..*", "0..*", "m : n  (resolve with an associative entity)"),
+  m1: two("Staff", "Branch", "1", "0..1", "Manages"),
+  m2: two("Staff", "PropertyForRent", "0..1", "0..*", "Oversees"),
+  m3: two("Newspaper", "PropertyForRent", "0..*", "1..*", "Advertises"),
+  enroll: { w: 770, h: 480, entities: [
+    { id: "st", x: 10, y: 10, w: 160, title: "Student", attrs: [["studentID", "pk"], ["fName"], ["lName"], ["address"]] },
+    { id: "sc", x: 290, y: 10, w: 180, title: "Student_Class", weak: true, attrs: [["studentID", "pkfk"], ["CRN", "pkfk"], ["grade"]] },
+    { id: "in", x: 590, y: 10, w: 170, title: "Instructor", attrs: [["instructorID", "pk"], ["i_fName"], ["i_lName"], ["i_address"]] },
+    { id: "cs", x: 290, y: 150, w: 190, title: "Class_Seminar", attrs: [["CRN", "pk"], ["sectionNo"], ["semester"], ["class_time"], ["instructorID", "fk"], ["course_number", "fk"], ["room_number", "fk"]] },
+    { id: "cr", x: 10, y: 180, w: 160, title: "Classroom", attrs: [["room_number", "pk"], ["size"], ["num_seats"], ["equipment"]] },
+    { id: "co", x: 290, y: 365, w: 190, title: "Course", attrs: [["course_number", "pk"], ["description"], ["credit_hour"], ["prerequisite"]] }],
+    rels: [
+      { a: "st", as: "r", b: "sc", bs: "l", ae: "1", be: "0..*", label: "enrolls" },
+      { a: "sc", as: "b", b: "cs", bs: "t", ae: "0..*", be: "1" },
+      { a: "in", as: "b", b: "cs", bs: "r", ae: "1", be: "0..*", label: "teaches", lx: 700, ly: 200 },
+      { a: "cr", as: "r", b: "cs", bs: "l", ae: "1", be: "0..*", label: "held in" },
+      { a: "co", as: "t", b: "cs", bs: "b", ae: "1", be: "0..*", label: "offered as", lx: 440, ly: 340 }] },
+  sales: { w: 780, h: 450, entities: [
+    { id: "c", x: 10, y: 10, w: 170, title: "CUSTOMER", attrs: [["CustomerID", "pk"], ["LastName"], ["FirstName"], ["Address"], ["City"], ["State"], ["ZIP"], ["Phone"]] },
+    { id: "sp", x: 560, y: 10, w: 210, title: "SALESPERSON", attrs: [["SalespersonID", "pk"], ["SalespersonLastName"], ["SalespersonFirstName"], ["SalespersonCode"]] },
+    { id: "so", x: 290, y: 140, w: 200, title: "SALES_ORDER", attrs: [["SalesOrderNumber", "pk"], ["Date"], ["TaxRate"], ["CustomerID", "fk"], ["SalespersonID", "fk"]] },
+    { id: "ol", x: 290, y: 330, w: 200, title: "ORDER_LINE_ITEM", weak: true, attrs: [["SalesOrderNumber", "pkfk"], ["ItemNumber", "pkfk"], ["Quantity"], ["SalePrice"]] },
+    { id: "it", x: 560, y: 330, w: 210, title: "ITEM (Product)", attrs: [["ItemNumber", "pk"], ["UnitPrice"], ["Description"]] }],
+    rels: [
+      { a: "c", as: "r", b: "so", bs: "l", ao: 0.3, bo: 0.4, ae: "1", be: "0..*", dash: true },
+      { a: "sp", as: "b", b: "so", bs: "r", ae: "0..1", be: "0..*", dash: true },
+      { a: "so", as: "b", b: "ol", bs: "t", ae: "1", be: "0..*" },
+      { a: "it", as: "l", b: "ol", bs: "r", ae: "1", be: "0..*", dash: true }] },
+  highline: { w: 790, h: 510, entities: [
+    { id: "col", x: 10, y: 10, w: 175, title: "COLLEGE", attrs: [["CollegeName", "pk"], ["DeanFirstName"], ["DeanLastName"], ["CollegePhone"], ["Building"], ["Room"]] },
+    { id: "dep", x: 250, y: 10, w: 205, title: "DEPARTMENT", attrs: [["DepartmentName", "pk"], ["DeptPhone"], ["TotalMajors"], ["Building"], ["Room"], ["CollegeName", "fk"], ["Chair_Professor_ID", "fk"]] },
+    { id: "pro", x: 560, y: 10, w: 200, title: "PROFESSOR", attrs: [["Professor_ID", "pk"], ["ProfessorFirstName"], ["ProfessorLastName"], ["Building"], ["OfficeNumber"], ["Phone"]] },
+    { id: "app", x: 400, y: 230, w: 210, title: "APPOINTMENT (Contract)", weak: true, attrs: [["DepartmentName", "pkfk"], ["Professor_ID", "pkfk"], ["Title"], ["Terms"]] },
+    { id: "stu", x: 10, y: 250, w: 205, title: "STUDENT", attrs: [["StudentNumber", "pk"], ["StudentFirstName"], ["StudentLastName"], ["HomeStreet"], ["HomeCity"], ["HomeState"], ["HomeZIP"], ["Phone"], ["DepartmentName", "fk"]] },
+    { id: "adv", x: 400, y: 410, w: 210, title: "ADVISING (schedule)", weak: true, attrs: [["Professor_ID", "pkfk"], ["StudentNumber", "pkfk"], ["Schedule"]] }],
+    rels: [
+      { a: "col", as: "r", b: "dep", bs: "l", ae: "1", be: "1..*" },
+      { a: "dep", as: "r", ao: 0.25, b: "pro", bs: "l", bo: 0.25, ae: "0..1", be: "1", label: "Chairs" },
+      { a: "dep", as: "b", ao: 0.75, b: "app", bs: "t", bo: 0.2, ae: "1", be: "1..*" },
+      { a: "pro", as: "b", ao: 0.5, b: "app", bs: "t", bo: 0.8, ae: "1", be: "1..*" },
+      { a: "dep", as: "b", ao: 0.2, b: "stu", bs: "t", bo: 0.5, ae: "1", be: "0..*", label: "Major", lx: 200, ly: 210 },
+      { a: "pro", as: "b", ao: 0.93, b: "adv", bs: "r", ae: "1", be: "0..*", label: "Advises", lx: 700, ly: 445 },
+      { a: "stu", as: "r", b: "adv", bs: "l", bo: 0.5, ae: "1", be: "0..*" }] },
+  homeoffice: { w: 850, h: 480, entities: [
+    { id: "cu", x: 10, y: 10, w: 210, title: "CUSTOMER", attrs: [["Customer_ID", "pk"], ["Customer_Name"], ["Customer_Type"], ["Customer_ZIPCODE"], ["Customer_Years"]] },
+    { id: "or", x: 10, y: 190, w: 240, title: "ORDER", attrs: [["Order_Number", "pk"], ["Order_Placement_Date"], ["Order_Fulfillment_Date"], ["Order_Number_of_Shipments"], ["Customer_ID", "fk"]] },
+    { id: "ol", x: 330, y: 200, w: 190, title: "ORDER LINE", weak: true, attrs: [["Order_Number", "pkfk"], ["Product_ID", "pkfk"], ["Order_Quantity"]] },
+    { id: "pr", x: 600, y: 170, w: 240, title: "PRODUCT", attrs: [["Product_ID", "pk"], ["Product_Description"], ["Product_Finish"], ["Product_Price"], ["Product_Cost"], ["PR_Prior_Year_Sales_Goal"], ["PR_Current_Year_Sales_Goal"], ["Product_Line_Name", "fk"]] },
+    { id: "pl", x: 600, y: 10, w: 240, title: "PRODUCT LINE", attrs: [["Product_Line_Name", "pk"], ["PL_Prior_Year_Sales_Goal"], ["PL_Current_Year_Sales_Goal"]] },
+    { id: "iv", x: 10, y: 380, w: 210, title: "INVOICE", attrs: [["Invoice_Number", "pk"], ["Order_Number", "fk"], ["Invoice_Date"]] },
+    { id: "pa", x: 330, y: 380, w: 200, title: "PAYMENT", attrs: [["Invoice_Number", "pkfk"], ["Payment_Date", "pk"], ["Payment_Amount"]] }],
+    rels: [
+      { a: "cu", as: "b", b: "or", bs: "t", ae: "", be: "many", label: "Places", lx: 150, ly: 160 },
+      { a: "or", as: "r", ao: 0.35, b: "ol", bs: "l", ae: "", be: "many", label: "Contains", lx: 290, ly: 225 },
+      { a: "pr", as: "l", ao: 0.25, b: "ol", bs: "r", ae: "", be: "many", label: "Has", lx: 560, ly: 205 },
+      { a: "pl", as: "b", b: "pr", bs: "t", ae: "", be: "many", label: "Includes", lx: 760, ly: 140 },
+      { a: "or", as: "b", ao: 0.4, b: "iv", bs: "t", bo: 0.5, ae: "", be: "", label: "Is billed on", lx: 160, ly: 350 },
+      { a: "iv", as: "r", b: "pa", bs: "l", ae: "", be: "many", label: "Is paid on", lx: 275, ly: 410 }] },
+  viewridge: { w: 960, h: 400, entities: [
+    { id: "cu", x: 10, y: 10, w: 180, title: "CUSTOMER", attrs: [["CustomerID", "pk"], ["LastName"], ["FirstName"], ["EmailAddress (AK1.1)"], ["EncryptedPassword"], ["Street"], ["City"], ["State"], ["ZIPorPostalCode"], ["Country"], ["AreaCode"], ["PhoneNumber"]] },
+    { id: "tr", x: 265, y: 10, w: 185, title: "TRANS", attrs: [["TransactionID", "pk"], ["DateAcquired"], ["AcquisitionPrice"], ["AskingPrice"], ["DateSold"], ["SalesPrice"], ["WorkID", "fk"], ["CustomerID", "fk"]] },
+    { id: "wo", x: 520, y: 10, w: 170, title: "WORK", attrs: [["WorkID", "pk"], ["Title (AK1.1)"], ["Copy (AK1.2)"], ["Medium"], ["Description"], ["ArtistID", "fk"]] },
+    { id: "ar", x: 765, y: 10, w: 185, title: "ARTIST", attrs: [["ArtistID", "pk"], ["LastName (AK1.1)"], ["FirstName (AK1.2)"], ["Nationality"], ["DateOfBirth"], ["DateDeceased"]] },
+    { id: "ci", x: 400, y: 310, w: 210, title: "CUSTOMER_ARTIST_INT", weak: true, attrs: [["CustomerID", "pkfk"], ["ArtistID", "pkfk"]] }],
+    rels: [
+      { a: "cu", as: "r", ao: 0.25, b: "tr", bs: "l", bo: 0.35, ae: "0..1", be: "0..*", dash: true },
+      { a: "tr", as: "r", ao: 0.3, b: "wo", bs: "l", bo: 0.35, ae: "1..*", be: "1", dash: true },
+      { a: "wo", as: "r", ao: 0.4, b: "ar", bs: "l", bo: 0.4, ae: "0..*", be: "1", dash: true, label: "(0,m)   (1,1)", lx: 727, ly: 50 },
+      { a: "cu", as: "b", b: "ci", bs: "l", ae: "1", be: "0..*", label: "HAS_INTEREST_IN", lx: 260, ly: 368 },
+      { a: "ar", as: "b", b: "ci", bs: "r", ae: "1", be: "0..*", label: "ADMIRED_BY", lx: 740, ly: 368 }] }
+};
+</script>
+</body>
+</html>

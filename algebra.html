@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relational Algebra — CS 5332 Final</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<main>
+<h1>Relational Algebra, Cartesian Product &amp; Joins (Ch 5 + handouts)</h1>
+<p class="lead">Book: Ch 5 = US 119–127, 132 = <b>PDF 167–175, 180</b>. Handouts: <i>02A Cartesian Product &amp; Natural Join</i>, <i>008 Relational algebra note</i>, <i>04F SQL and Cartesian Product Join</i>.</p>
+
+<div class="toc"><b>Examples on this page</b>
+<ol>
+<li><a href="#axb">A × B by hand (5 × 4 = 20 tuples)</a></li>
+<li><a href="#stupay">Student × Payment (12 tuples) → Equi-join / Natural join (3 tuples)</a></li>
+<li><a href="#fig51">Figure 5.1: picture of every operation (with the professor's ✓ and ✗)</a></li>
+<li><a href="#dh">DreamHome tables used by the book examples (Fig 4.3)</a></li>
+<li><a href="#e51">Examples 5.1–5.2: Selection, Projection</a></li>
+<li><a href="#e53">Examples 5.3–5.5: Union, Set difference, Intersection</a></li>
+<li><a href="#e56">Example 5.6: Cartesian product + Selection (Client × Viewing)</a></li>
+<li><a href="#e57">Examples 5.7–5.8: Theta join, Equijoin, Natural join + Rename/assignment</a></li>
+<li><a href="#t51">Table 5.1: summary of operations (checked rows)</a></li>
+</ol></div>
+
+<div class="note"><b>Professor's marks:</b> on Table 5.1 he <b>checked</b> Selection, Projection, Union, Set difference, Intersection, Cartesian product, Theta join, Equijoin, Natural join. On Figure 5.1 he put an <b>✗</b> on Semijoin, Left Outer join and Division. Focus on the checked ones.</div>
+
+<!-- A x B -->
+<article class="ex" id="axb">
+<header><h3>1. Cartesian product A × B</h3><span class="tag hi">Handout — very likely</span><span class="src">Handout 02A p.1 = 04F p.5 (handwritten)</span></header>
+<div class="grid2">
+<div class="scroll"><table><caption>A (5 tuples)</caption><tr><th>a1</th><th>a2</th><th>a3</th></tr><tr><td>5</td><td>8</td><td>7</td></tr><tr><td>6</td><td>1</td><td>0</td></tr><tr><td>2</td><td>4</td><td>6</td></tr><tr><td>9</td><td>8</td><td>0</td></tr><tr><td>7</td><td>9</td><td>8</td></tr></table></div>
+<div class="scroll"><table><caption>B (4 tuples)</caption><tr><th>b1</th><th>b2</th></tr><tr><td>0</td><td>1</td></tr><tr><td>8</td><td>9</td></tr><tr><td>2</td><td>0</td></tr><tr><td>5</td><td>5</td></tr></table></div>
+</div>
+<div class="label">Problem</div><p>Compute A × B. How many tuples and attributes?</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="scroll"><table><caption>A × B (5 × 4 = 20 tuples, 3 + 2 = 5 attributes)</caption><tr><th>#</th><th>a1</th><th>a2</th><th>a3</th><th>b1</th><th>b2</th></tr>
+<tr><td>1</td><td>5</td><td>8</td><td>7</td><td>0</td><td>1</td></tr>
+<tr><td>2</td><td>5</td><td>8</td><td>7</td><td>8</td><td>9</td></tr>
+<tr><td>3</td><td>5</td><td>8</td><td>7</td><td>2</td><td>0</td></tr>
+<tr><td>4</td><td>5</td><td>8</td><td>7</td><td>5</td><td>5</td></tr>
+<tr><td>5</td><td>6</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>6</td><td>6</td><td>1</td><td>0</td><td>8</td><td>9</td></tr>
+<tr><td>7</td><td>6</td><td>1</td><td>0</td><td>2</td><td>0</td></tr>
+<tr><td>8</td><td>6</td><td>1</td><td>0</td><td>5</td><td>5</td></tr>
+<tr><td>9</td><td>2</td><td>4</td><td>6</td><td>0</td><td>1</td></tr>
+<tr><td>10</td><td>2</td><td>4</td><td>6</td><td>8</td><td>9</td></tr>
+<tr><td>11</td><td>2</td><td>4</td><td>6</td><td>2</td><td>0</td></tr>
+<tr><td>12</td><td>2</td><td>4</td><td>6</td><td>5</td><td>5</td></tr>
+<tr><td>13</td><td>9</td><td>8</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>14</td><td>9</td><td>8</td><td>0</td><td>8</td><td>9</td></tr>
+<tr><td>15</td><td>9</td><td>8</td><td>0</td><td>2</td><td>0</td></tr>
+<tr><td>16</td><td>9</td><td>8</td><td>0</td><td>5</td><td>5</td></tr>
+<tr><td>17</td><td>7</td><td>9</td><td>8</td><td>0</td><td>1</td></tr>
+<tr><td>18</td><td>7</td><td>9</td><td>8</td><td>8</td><td>9</td></tr>
+<tr><td>19</td><td>7</td><td>9</td><td>8</td><td>2</td><td>0</td></tr>
+<tr><td>20</td><td>7</td><td>9</td><td>8</td><td>5</td><td>5</td></tr>
+</table></div>
+
+</div></details>
+<details class="exp"><summary>Explanation</summary><div class="body">
+<p>Take the <b>first</b> row of A and glue it to <b>every</b> row of B (4 rows), then the second row of A with every row of B, and so on. Rows = 5 × 4 = <b>20</b>. Columns = 3 + 2 = <b>5</b>. In general: R has I tuples and N attributes, S has J tuples and M attributes → R × S has <b>I·J tuples</b> and <b>N+M attributes</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> |A × B| = |A| · |B| = 5 · 4 = 20; degree = 3 + 2 = 5.</div>
+</article>
+
+<!-- STUDENT PAYMENT -->
+<article class="ex" id="stupay">
+<header><h3>2. Student × Payment, then Equi-join and Natural join</h3><span class="tag hi">Handout — very likely</span><span class="src">Handout 02A pp.3–4 = 04F pp.7–8 (handwritten)</span></header>
+<div class="grid2">
+<div class="scroll"><table><caption>Student</caption><tr><th>Stud-ID</th><th>S.Name</th><th>S.Address</th></tr><tr><td>100</td><td>Jones</td><td>Austin</td></tr><tr><td>200</td><td>Davis</td><td>Austin</td></tr><tr><td>300</td><td>Garrett</td><td>Round Rock</td></tr><tr><td>400</td><td>Smith</td><td>R.R.</td></tr></table></div>
+<div class="scroll"><table><caption>Payment</caption><tr><th>Stud-ID</th><th>Activity</th><th>Activity Fee</th></tr><tr><td>100</td><td>Golf</td><td>100</td></tr><tr><td>200</td><td>Skiing</td><td>102</td></tr><tr><td>300</td><td>Swimming</td><td>150</td></tr></table></div>
+</div>
+<div class="label">Problem</div><p>(a) Compute Student × Payment. (b) Compute the equi-join on Stud-ID. (c) Compute the natural join. How many tuples each?</p>
+<details class="ans"><summary>Answer (a) — Cartesian product: 12 tuples</summary><div class="body">
+<div class="scroll"><table><caption>Student × Payment (4 × 3 = 12 tuples) — matching Stud-ID rows highlighted</caption><tr><th>#</th><th>Student.Stud-ID</th><th>S.Name</th><th>S.Address</th><th>Payment.Stud-ID</th><th>Activity</th><th>Activity Fee</th></tr>
+<tr class="hl"><td>1</td><td>100</td><td>Jones</td><td>Austin</td><td>100</td><td>Golf</td><td>100</td></tr>
+<tr><td>2</td><td>100</td><td>Jones</td><td>Austin</td><td>200</td><td>Skiing</td><td>102</td></tr>
+<tr><td>3</td><td>100</td><td>Jones</td><td>Austin</td><td>300</td><td>Swimming</td><td>150</td></tr>
+<tr><td>4</td><td>200</td><td>Davis</td><td>Austin</td><td>100</td><td>Golf</td><td>100</td></tr>
+<tr class="hl"><td>5</td><td>200</td><td>Davis</td><td>Austin</td><td>200</td><td>Skiing</td><td>102</td></tr>
+<tr><td>6</td><td>200</td><td>Davis</td><td>Austin</td><td>300</td><td>Swimming</td><td>150</td></tr>
+<tr><td>7</td><td>300</td><td>Garrett</td><td>Round Rock</td><td>100</td><td>Golf</td><td>100</td></tr>
+<tr><td>8</td><td>300</td><td>Garrett</td><td>Round Rock</td><td>200</td><td>Skiing</td><td>102</td></tr>
+<tr class="hl"><td>9</td><td>300</td><td>Garrett</td><td>Round Rock</td><td>300</td><td>Swimming</td><td>150</td></tr>
+<tr><td>10</td><td>400</td><td>Smith</td><td>R.R.</td><td>100</td><td>Golf</td><td>100</td></tr>
+<tr><td>11</td><td>400</td><td>Smith</td><td>R.R.</td><td>200</td><td>Skiing</td><td>102</td></tr>
+<tr><td>12</td><td>400</td><td>Smith</td><td>R.R.</td><td>300</td><td>Swimming</td><td>150</td></tr>
+</table></div>
+
+</div></details>
+<details class="ans"><summary>Answer (b) — Equi-join Student ⋈<sub>Student.Stud-ID = Payment.Stud-ID</sub> Payment: 3 tuples, Stud-ID appears twice</summary><div class="body">
+<div class="scroll"><table><tr><th>Student.Stud-ID</th><th>S.Name</th><th>S.Address</th><th>Payment.Stud-ID</th><th>Activity</th><th>Fee</th></tr>
+<tr><td>100</td><td>Jones</td><td>Austin</td><td>100</td><td>Golf</td><td>100</td></tr>
+<tr><td>200</td><td>Davis</td><td>Austin</td><td>200</td><td>Skiing</td><td>102</td></tr>
+<tr><td>300</td><td>Garrett</td><td>Round Rock</td><td>300</td><td>Swimming</td><td>150</td></tr></table></div>
+</div></details>
+<details class="ans"><summary>Answer (c) — Natural join Student ⋈ Payment: 3 tuples, Stud-ID appears once</summary><div class="body">
+<div class="scroll"><table><tr><th>Stud-ID</th><th>S.Name</th><th>S.Address</th><th>Activity</th><th>Fee</th></tr>
+<tr><td>100</td><td>Jones</td><td>Austin</td><td>Golf</td><td>100</td></tr>
+<tr><td>200</td><td>Davis</td><td>Austin</td><td>Skiing</td><td>102</td></tr>
+<tr><td>300</td><td>Garrett</td><td>Round Rock</td><td>Swimming</td><td>150</td></tr></table></div>
+</div></details>
+<details class="exp"><summary>Explanation</summary><div class="body">
+<p>Join = Cartesian product + selection: keep only the rows where the two Stud-ID values are equal (the highlighted rows). That's the <b>equi-join</b> (6 columns). The <b>natural join</b> is an equi-join over all common attributes with the duplicate column removed (5 columns). Smith (400) has no payment, so he disappears from both joins.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 4 × 3 = 12 tuples. Equi-join = 3 tuples, 6 columns. Natural join = 3 tuples, 5 columns. Smith (400) is dropped.</div>
+</article>
+
+<!-- FIG 5.1 -->
+<article class="ex" id="fig51">
+<header><h3>3. Figure 5.1: what each operation does</h3><span class="src">Book Fig 5.1 — US p.121 / PDF p.169; handout 02A p.2 = 04F p.6</span></header>
+<div class="label">Problem</div><p>Given P(A) = {a, b}, Q(B) = {1, 2, 3}; T(A,B) = {(a,1), (b,2)}, U(B,C) = {(1,x), (1,y), (3,z)}; V(A,B) = {(a,1),(a,2),(b,1),(b,2),(c,1)}, W(B) = {1, 2}. Compute P × Q, T ⋈ U, T ⋉<sub>B</sub> U, T ⟕ U, V ÷ W.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<div class="grid2">
+<div><b>(a) Selection</b> — a horizontal subset (some rows). Handwritten: SQL <code>SELECT … WHERE</code>.<br><b>(b) Projection</b> — a vertical subset (some columns). Handwritten: SQL <code>SELECT some attributes</code>.</div>
+<div class="scroll"><table><caption>(c) P × Q (2 × 3 = 6)</caption><tr><th>A</th><th>B</th></tr><tr><td>a</td><td>1</td></tr><tr><td>a</td><td>2</td></tr><tr><td>a</td><td>3</td></tr><tr><td>b</td><td>1</td></tr><tr><td>b</td><td>2</td></tr><tr><td>b</td><td>3</td></tr></table></div>
+<div><b>(d) Union R ∪ S</b> — everything in R or S. <b>(e) Intersection R ∩ S</b> — only the overlap. <b>(f) Set difference R − S</b> — in R but not in S.</div>
+<div class="scroll"><table><caption>(g) Natural join T ⋈ U ✓</caption><tr><th>A</th><th>B</th><th>C</th></tr><tr><td>a</td><td>1</td><td>x</td></tr><tr><td>a</td><td>1</td><td>y</td></tr></table></div>
+<div class="scroll"><table><caption>(h) Semijoin T ⋉<sub>B</sub> U ✗</caption><tr><th>A</th><th>B</th></tr><tr><td>a</td><td>1</td></tr></table></div>
+<div class="scroll"><table><caption>(i) Left outer join T ⟕ U ✗</caption><tr><th>A</th><th>B</th><th>C</th></tr><tr><td>a</td><td>1</td><td>x</td></tr><tr><td>a</td><td>1</td><td>y</td></tr><tr><td>b</td><td>2</td><td>null</td></tr></table></div>
+<div class="scroll"><table><caption>(j) Division V ÷ W ✗</caption><tr><th>A</th></tr><tr><td>a</td></tr><tr><td>b</td></tr></table><p style="font-size:13px">a and b each appear with <i>every</i> B in W (1 and 2); c only with 1.</p></div>
+</div>
+</div></details>
+<div class="memo"><b>Memorize:</b> Selection = rows (WHERE). Projection = columns (SELECT list). Natural join keeps matches, drops the duplicate column.</div>
+</article>
+
+<!-- DREAMHOME -->
+<article class="ex" id="dh">
+<header><h3>4. DreamHome tables used by Examples 5.1–5.8</h3><span class="src">Fig 4.3 — handout 008 p.2; US p.104 / PDF p.152</span></header>
+<div class="grid2">
+<div class="scroll"><table><caption>Branch</caption><tr><th>branchNo</th><th>street</th><th>city</th><th>postcode</th></tr>
+<tr><td>B005</td><td>22 Deer Rd</td><td>London</td><td>SW1 4EH</td></tr><tr><td>B007</td><td>16 Argyll St</td><td>Aberdeen</td><td>AB2 3SU</td></tr><tr><td>B003</td><td>163 Main St</td><td>Glasgow</td><td>G11 9QX</td></tr><tr><td>B004</td><td>32 Manse Rd</td><td>Bristol</td><td>BS99 1NZ</td></tr><tr><td>B002</td><td>56 Clover Dr</td><td>London</td><td>NW10 6EU</td></tr></table></div>
+<div class="scroll"><table><caption>Client (part)</caption><tr><th>clientNo</th><th>fName</th><th>lName</th></tr><tr><td>CR76</td><td>John</td><td>Kay</td></tr><tr><td>CR56</td><td>Aline</td><td>Stewart</td></tr><tr><td>CR74</td><td>Mike</td><td>Ritchie</td></tr><tr><td>CR62</td><td>Mary</td><td>Tregear</td></tr></table></div>
+</div>
+<div class="scroll"><table><caption>Staff</caption><tr><th>staffNo</th><th>fName</th><th>lName</th><th>position</th><th>sex</th><th>DOB</th><th>salary</th><th>branchNo</th></tr>
+<tr><td>SL21</td><td>John</td><td>White</td><td>Manager</td><td>M</td><td>1-Oct-45</td><td>30000</td><td>B005</td></tr>
+<tr><td>SG37</td><td>Ann</td><td>Beech</td><td>Assistant</td><td>F</td><td>10-Nov-60</td><td>12000</td><td>B003</td></tr>
+<tr><td>SG14</td><td>David</td><td>Ford</td><td>Supervisor</td><td>M</td><td>24-Mar-58</td><td>18000</td><td>B003</td></tr>
+<tr><td>SA9</td><td>Mary</td><td>Howe</td><td>Assistant</td><td>F</td><td>19-Feb-70</td><td>9000</td><td>B007</td></tr>
+<tr><td>SG5</td><td>Susan</td><td>Brand</td><td>Manager</td><td>F</td><td>3-Jun-40</td><td>24000</td><td>B003</td></tr>
+<tr><td>SL41</td><td>Julie</td><td>Lee</td><td>Assistant</td><td>F</td><td>13-Jun-65</td><td>9000</td><td>B005</td></tr></table></div>
+<div class="scroll"><table><caption>PropertyForRent (part)</caption><tr><th>propertyNo</th><th>street</th><th>city</th><th>type</th><th>rooms</th><th>rent</th><th>ownerNo</th><th>staffNo</th><th>branchNo</th></tr>
+<tr><td>PA14</td><td>16 Holhead</td><td>Aberdeen</td><td>House</td><td>6</td><td>650</td><td>CO46</td><td>SA9</td><td>B007</td></tr>
+<tr><td>PL94</td><td>6 Argyll St</td><td>London</td><td>Flat</td><td>4</td><td>400</td><td>CO87</td><td>SL41</td><td>B005</td></tr>
+<tr><td>PG4</td><td>6 Lawrence St</td><td>Glasgow</td><td>Flat</td><td>3</td><td>350</td><td>CO40</td><td></td><td>B003</td></tr>
+<tr><td>PG36</td><td>2 Manor Rd</td><td>Glasgow</td><td>Flat</td><td>3</td><td>375</td><td>CO93</td><td>SG37</td><td>B003</td></tr>
+<tr><td>PG21</td><td>18 Dale Rd</td><td>Glasgow</td><td>House</td><td>5</td><td>600</td><td>CO87</td><td>SG37</td><td>B003</td></tr>
+<tr><td>PG16</td><td>5 Novar Dr</td><td>Glasgow</td><td>Flat</td><td>4</td><td>450</td><td>CO93</td><td>SG14</td><td>B003</td></tr></table></div>
+<div class="scroll"><table><caption>Viewing</caption><tr><th>clientNo</th><th>propertyNo</th><th>viewDate</th><th>comment</th></tr>
+<tr><td>CR56</td><td>PA14</td><td>24-May-13</td><td>too small</td></tr><tr><td>CR76</td><td>PG4</td><td>20-Apr-13</td><td>too remote</td></tr><tr><td>CR56</td><td>PG4</td><td>26-May-13</td><td></td></tr><tr><td>CR62</td><td>PA14</td><td>14-May-13</td><td>no dining room</td></tr><tr><td>CR56</td><td>PG36</td><td>28-Apr-13</td><td></td></tr></table></div>
+</article>
+
+<!-- 5.1 5.2 -->
+<article class="ex" id="e51">
+<header><h3>5. Examples 5.1 and 5.2: Selection and Projection</h3><span class="src">US p.121–122 / PDF p.169–170</span></header>
+<div class="label">Problem</div><p>(5.1) List all staff with a salary greater than £10000. (5.2) Produce a list of salaries for all staff, showing only staffNo, fName, lName, salary.</p>
+<details class="ans"><summary>Answer 5.1 — <span class="ra">σ<sub>salary &gt; 10000</sub>(Staff)</span></summary><div class="body">
+<div class="scroll"><table><tr><th>staffNo</th><th>fName</th><th>lName</th><th>position</th><th>sex</th><th>DOB</th><th>salary</th><th>branchNo</th></tr>
+<tr><td>SL21</td><td>John</td><td>White</td><td>Manager</td><td>M</td><td>1-Oct-45</td><td>30000</td><td>B005</td></tr>
+<tr><td>SG37</td><td>Ann</td><td>Beech</td><td>Assistant</td><td>F</td><td>10-Nov-60</td><td>12000</td><td>B003</td></tr>
+<tr><td>SG14</td><td>David</td><td>Ford</td><td>Supervisor</td><td>M</td><td>24-Mar-58</td><td>18000</td><td>B003</td></tr>
+<tr><td>SG5</td><td>Susan</td><td>Brand</td><td>Manager</td><td>F</td><td>3-Jun-40</td><td>24000</td><td>B003</td></tr></table></div>
+<p>SQL: <code>SELECT * FROM Staff WHERE salary &gt; 10000;</code> More complex predicates use ∧ (AND), ∨ (OR), ~ (NOT).</p>
+</div></details>
+<details class="ans"><summary>Answer 5.2 — <span class="ra">Π<sub>staffNo, fName, lName, salary</sub>(Staff)</span></summary><div class="body">
+<div class="scroll"><table><tr><th>staffNo</th><th>fName</th><th>lName</th><th>salary</th></tr>
+<tr><td>SL21</td><td>John</td><td>White</td><td>30000</td></tr><tr><td>SG37</td><td>Ann</td><td>Beech</td><td>12000</td></tr><tr><td>SG14</td><td>David</td><td>Ford</td><td>18000</td></tr><tr><td>SA9</td><td>Mary</td><td>Howe</td><td>9000</td></tr><tr><td>SG5</td><td>Susan</td><td>Brand</td><td>24000</td></tr><tr><td>SL41</td><td>Julie</td><td>Lee</td><td>9000</td></tr></table></div>
+<p>SQL: <code>SELECT staffNo, fName, lName, salary FROM Staff;</code> Projection eliminates duplicate rows.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> σ (sigma) = Selection = rows. Π (pi) = Projection = columns. Both are <b>unary</b> (one relation).</div>
+</article>
+
+<!-- 5.3-5.5 -->
+<article class="ex" id="e53">
+<header><h3>6. Examples 5.3–5.5: Union, Set difference, Intersection</h3><span class="src">US p.123–124 / PDF p.171–172</span></header>
+<div class="label">Problem</div><p>(5.3) List all cities where there is either a branch office or a property for rent. (5.4) … a branch office but no properties for rent. (5.5) … both a branch office and at least one property for rent.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p>First make the two relations <b>union-compatible</b> by projecting both on city: Π<sub>city</sub>(Branch) = {London, Aberdeen, Glasgow, Bristol}; Π<sub>city</sub>(PropertyForRent) = {Aberdeen, London, Glasgow}.</p>
+<div class="grid2">
+<div class="scroll"><table><caption>5.3 Π<sub>city</sub>(Branch) ∪ Π<sub>city</sub>(PropertyForRent)</caption><tr><th>city</th></tr><tr><td>London</td></tr><tr><td>Aberdeen</td></tr><tr><td>Glasgow</td></tr><tr><td>Bristol</td></tr></table></div>
+<div class="scroll"><table><caption>5.4 Π<sub>city</sub>(Branch) − Π<sub>city</sub>(PropertyForRent)</caption><tr><th>city</th></tr><tr><td>Bristol</td></tr></table></div>
+<div class="scroll"><table><caption>5.5 Π<sub>city</sub>(Branch) ∩ Π<sub>city</sub>(PropertyForRent)</caption><tr><th>city</th></tr><tr><td>Aberdeen</td></tr><tr><td>Glasgow</td></tr><tr><td>London</td></tr></table></div>
+</div>
+<p><b>Union-compatible</b> = same number of attributes and each pair of matching attributes has the same domain (names don't matter). Union has at most I + J tuples, duplicates removed. <b>R ∩ S = R − (R − S).</b></p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Union = 4 cities, Difference = Bristol, Intersection = Aberdeen, Glasgow, London. ∪, −, ∩ require union-compatibility.</div>
+</article>
+
+<!-- 5.6 -->
+<article class="ex" id="e56">
+<header><h3>7. Example 5.6: Cartesian product then Selection</h3><span class="src">US p.124–125 / PDF p.172–173, Figs 5.7–5.8</span></header>
+<div class="label">Problem</div><p>List the names and comments of all clients who have viewed a property for rent — using Cartesian product.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p class="ra">σ<sub>Client.clientNo = Viewing.clientNo</sub>( (Π<sub>clientNo, fName, lName</sub>(Client)) × (Π<sub>clientNo, propertyNo, comment</sub>(Viewing)) )</p>
+<div class="scroll"><table><caption>Π<sub>clientNo,fName,lName</sub>(Client) × Π<sub>clientNo,propertyNo,comment</sub>(Viewing) — 4 × 5 = 20 tuples (Fig 5.7); the 5 highlighted rows survive the selection (Fig 5.8)</caption><tr><th>#</th><th>Client.clientNo</th><th>fName</th><th>lName</th><th>Viewing.clientNo</th><th>propertyNo</th><th>comment</th></tr>
+<tr><td>1</td><td>CR76</td><td>John</td><td>Kay</td><td>CR56</td><td>PA14</td><td>too small</td></tr>
+<tr class="hl"><td>2</td><td>CR76</td><td>John</td><td>Kay</td><td>CR76</td><td>PG4</td><td>too remote</td></tr>
+<tr><td>3</td><td>CR76</td><td>John</td><td>Kay</td><td>CR56</td><td>PG4</td><td></td></tr>
+<tr><td>4</td><td>CR76</td><td>John</td><td>Kay</td><td>CR62</td><td>PA14</td><td>no dining room</td></tr>
+<tr><td>5</td><td>CR76</td><td>John</td><td>Kay</td><td>CR56</td><td>PG36</td><td></td></tr>
+<tr class="hl"><td>6</td><td>CR56</td><td>Aline</td><td>Stewart</td><td>CR56</td><td>PA14</td><td>too small</td></tr>
+<tr><td>7</td><td>CR56</td><td>Aline</td><td>Stewart</td><td>CR76</td><td>PG4</td><td>too remote</td></tr>
+<tr class="hl"><td>8</td><td>CR56</td><td>Aline</td><td>Stewart</td><td>CR56</td><td>PG4</td><td></td></tr>
+<tr><td>9</td><td>CR56</td><td>Aline</td><td>Stewart</td><td>CR62</td><td>PA14</td><td>no dining room</td></tr>
+<tr class="hl"><td>10</td><td>CR56</td><td>Aline</td><td>Stewart</td><td>CR56</td><td>PG36</td><td></td></tr>
+<tr><td>11</td><td>CR74</td><td>Mike</td><td>Ritchie</td><td>CR56</td><td>PA14</td><td>too small</td></tr>
+<tr><td>12</td><td>CR74</td><td>Mike</td><td>Ritchie</td><td>CR76</td><td>PG4</td><td>too remote</td></tr>
+<tr><td>13</td><td>CR74</td><td>Mike</td><td>Ritchie</td><td>CR56</td><td>PG4</td><td></td></tr>
+<tr><td>14</td><td>CR74</td><td>Mike</td><td>Ritchie</td><td>CR62</td><td>PA14</td><td>no dining room</td></tr>
+<tr><td>15</td><td>CR74</td><td>Mike</td><td>Ritchie</td><td>CR56</td><td>PG36</td><td></td></tr>
+<tr><td>16</td><td>CR62</td><td>Mary</td><td>Tregear</td><td>CR56</td><td>PA14</td><td>too small</td></tr>
+<tr><td>17</td><td>CR62</td><td>Mary</td><td>Tregear</td><td>CR76</td><td>PG4</td><td>too remote</td></tr>
+<tr><td>18</td><td>CR62</td><td>Mary</td><td>Tregear</td><td>CR56</td><td>PG4</td><td></td></tr>
+<tr class="hl"><td>19</td><td>CR62</td><td>Mary</td><td>Tregear</td><td>CR62</td><td>PA14</td><td>no dining room</td></tr>
+<tr><td>20</td><td>CR62</td><td>Mary</td><td>Tregear</td><td>CR56</td><td>PG36</td><td></td></tr>
+</table></div>
+
+<p>Using assignment (←) to break it into steps:</p>
+<pre>TempViewing(clientNo, propertyNo, comment) ← Π clientNo, propertyNo, comment (Viewing)
+TempClient(clientNo, fName, lName)         ← Π clientNo, fName, lName (Client)
+Comment(clientNo, fName, lName, vclientNo, propertyNo, comment) ← TempClient × TempViewing
+Result ← σ clientNo = vclientNo (Comment)</pre>
+<p>Or use <b>Rename ρ</b>: ρ<sub>S</sub>(E) or ρ<sub>S(a1, a2, …, an)</sub>(E) gives a new name S to expression E (and optionally names its attributes).</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 4 clients × 5 viewings = 20 tuples, 6 attributes; selection keeps 5. Join = Selection over a Cartesian product.</div>
+</article>
+
+<!-- 5.7 5.8 -->
+<article class="ex" id="e57">
+<header><h3>8. Examples 5.7–5.8: Theta join, Equijoin, Natural join</h3><span class="tag hi">Handout copy</span><span class="src">US p.126–127 / PDF p.174–175; handout 008 pp.3–4</span></header>
+<div class="label">Problem</div><p>Same query (names and comments of clients who viewed a property) using (a) Equijoin and (b) Natural join. Define Theta join.</p>
+<details class="ans"><summary>Answer</summary><div class="body">
+<p><b>Theta join</b> R ⋈<sub>F</sub> S: tuples from R × S satisfying predicate F of the form R.a<sub>i</sub> θ S.b<sub>i</sub>, θ ∈ {&lt;, ≤, &gt;, ≥, =, ≠}. <b>R ⋈<sub>F</sub> S = σ<sub>F</sub>(R × S)</b>. Degree = degree(R) + degree(S). If F uses only "=", it's an <b>Equijoin</b>.</p>
+<p><b>(a) Equijoin (5.7):</b> <span class="ra">(Π<sub>clientNo, fName, lName</sub>(Client)) ⋈<sub>Client.clientNo = Viewing.clientNo</sub> (Π<sub>clientNo, propertyNo, comment</sub>(Viewing))</span> — result = Fig 5.8 (5 rows, clientNo appears twice).</p>
+<p><b>(b) Natural join (5.8):</b> <span class="ra">(Π<sub>clientNo, fName, lName</sub>(Client)) ⋈ (Π<sub>clientNo, propertyNo, comment</sub>(Viewing))</span>, or Result ← TempClient ⋈ TempViewing</p>
+<div class="scroll"><table><caption>Fig 5.9 — Natural join result (5 tuples, 5 attributes)</caption><tr><th>clientNo</th><th>fName</th><th>lName</th><th>propertyNo</th><th>comment</th></tr>
+<tr><td>CR76</td><td>John</td><td>Kay</td><td>PG4</td><td>too remote</td></tr>
+<tr><td>CR56</td><td>Aline</td><td>Stewart</td><td>PA14</td><td>too small</td></tr>
+<tr><td>CR56</td><td>Aline</td><td>Stewart</td><td>PG4</td><td></td></tr>
+<tr><td>CR56</td><td>Aline</td><td>Stewart</td><td>PG36</td><td></td></tr>
+<tr><td>CR62</td><td>Mary</td><td>Tregear</td><td>PA14</td><td>no dining room</td></tr></table></div>
+<p>Natural join = equijoin over <b>all common attributes</b>, keeping one copy. Degree = deg(R) + deg(S) − (number of common attributes) = 3 + 3 − 1 = 5.</p>
+<p>Forms of join: Theta, Equijoin, Natural, Outer, Semijoin. Join is one of the hardest operations to implement efficiently.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> Theta join = σ<sub>F</sub>(R × S). Equijoin = theta with "=" (join column twice). Natural join = equijoin on common attributes, one copy kept. Result = 5 rows: Kay/PG4, Stewart/PA14, PG4, PG36, Tregear/PA14.</div>
+</article>
+
+<!-- TABLE 5.1 -->
+<article class="ex" id="t51">
+<header><h3>9. Table 5.1: summary of relational algebra operations</h3><span class="tag hi">Handout copy with checkmarks</span><span class="src">US p.132 / PDF p.180; handout 008 p.1</span></header>
+<details class="ans" open><summary>Table (✓ = checked by the professor)</summary><div class="body">
+<div class="scroll"><table>
+<tr><th></th><th>Operation</th><th>Notation</th><th>Function</th></tr>
+<tr class="hl"><td>✓</td><td>Selection</td><td>σ<sub>predicate</sub>(R)</td><td>Relation containing only those tuples of R that satisfy the predicate.</td></tr>
+<tr class="hl"><td>✓</td><td>Projection</td><td>Π<sub>a1,…,an</sub>(R)</td><td>Vertical subset of R: values of the specified attributes, duplicates eliminated.</td></tr>
+<tr class="hl"><td>✓</td><td>Union</td><td>R ∪ S</td><td>All tuples of R, or S, or both; duplicates eliminated. Union-compatible.</td></tr>
+<tr class="hl"><td>✓</td><td>Set difference</td><td>R − S</td><td>Tuples in R that are not in S. Union-compatible.</td></tr>
+<tr class="hl"><td>✓</td><td>Intersection</td><td>R ∩ S</td><td>Tuples in both R and S. Union-compatible.</td></tr>
+<tr class="hl"><td>✓</td><td>Cartesian product</td><td>R × S</td><td>Concatenation of every tuple of R with every tuple of S.</td></tr>
+<tr class="hl"><td>✓</td><td>Theta join</td><td>R ⋈<sub>F</sub> S</td><td>Tuples satisfying predicate F from R × S.</td></tr>
+<tr class="hl"><td>✓</td><td>Equijoin</td><td>R ⋈<sub>F</sub> S</td><td>Tuples satisfying F (only equality comparisons) from R × S.</td></tr>
+<tr class="hl"><td>✓</td><td>Natural join</td><td>R ⋈ S</td><td>Equijoin over all common attributes x; one occurrence of each common attribute eliminated.</td></tr>
+<tr><td></td><td>(Left) Outer join</td><td>R ⟕ S</td><td>Join where tuples of R with no matching values in S are also included.</td></tr>
+<tr><td></td><td>Semijoin</td><td>R ⋉<sub>F</sub> S</td><td>Tuples of R that participate in the join of R with S satisfying F.</td></tr>
+<tr><td></td><td>Division</td><td>R ÷ S</td><td>Tuples from R over attributes C that match the combination of <b>every</b> tuple in S (C = attributes in R not in S).</td></tr>
+<tr><td></td><td>Aggregate</td><td>ℑ<sub>AL</sub>(R)</td><td>Applies the aggregate function list AL to R.</td></tr>
+<tr><td></td><td>Grouping</td><td><sub>GA</sub>ℑ<sub>AL</sub>(R)</td><td>Groups R by GA then applies AL to each group.</td></tr>
+</table></div>
+<p><b>Background facts (§5.1):</b> Relational algebra is a (high-level) <b>procedural</b> language; relational calculus is <b>non-procedural</b>; they are equivalent. <b>Closure</b>: operands and results are relations, so operations can be nested. Codd originally proposed 8 operations. <b>Five fundamental</b>: Selection, Projection, Cartesian product, Union, Set difference. Join, Intersection, Division can be expressed using the five. Selection and Projection are <b>unary</b>; the rest are <b>binary</b>. A language that can produce any relation derivable with relational calculus is <b>relationally complete</b>.</p>
+</div></details>
+<div class="memo"><b>Memorize:</b> 5 fundamental = σ, Π, ×, ∪, −. Unary = σ, Π. Relational algebra = procedural; calculus = non-procedural.</div>
+</article>
+
+</main>
+<footer>Recreated from course handouts and Connolly &amp; Begg, <i>Database Systems</i> 6e, Ch 5, for personal exam study.</footer>
+</body>
+</html>
